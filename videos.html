@@ -1,0 +1,1135 @@
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#635bff">
+<title>NetraTube | Watch. Discover. Create.</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+:root {
+  --primary:#635bff;
+  --primary-dark:#5148e8;
+  --accent:#06b6d4;
+  --bg:#f5f6fb;
+  --surface:#fff;
+  --text:#171923;
+  --muted:#777b89;
+  --border:#e8e9f0;
+  --sidebar:250px;
+  --shadow:0 5px 24px rgba(25,30,60,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif;background:var(--bg);color:var(--text)}
+body.dark{
+  --bg:#10121b;--surface:#191c28;--text:#f5f6fa;
+  --muted:#a4a7b5;--border:#303342;
+  --shadow:0 5px 24px rgba(0,0,0,.2)
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+a{text-decoration:none;color:inherit}
+.topbar{
+  height:70px;background:var(--surface);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:20px;padding:0 24px;
+  position:sticky;top:0;z-index:20
+}
+.brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:800;white-space:nowrap}
+.brand-icon{
+  width:39px;height:39px;border-radius:12px;
+  display:grid;place-items:center;color:white;
+  background:linear-gradient(135deg,var(--primary),var(--accent))
+}
+.brand span{color:var(--primary)}
+.icon-btn{
+  border:0;background:transparent;color:var(--text);
+  width:40px;height:40px;border-radius:50%;font-size:17px
+}
+.icon-btn:hover{background:var(--bg)}
+.search{
+  max-width:580px;flex:1;display:flex;align-items:center;
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:30px;padding:0 16px
+}
+.search input{width:100%;border:0;outline:0;background:transparent;color:var(--text);padding:12px}
+.top-actions{display:flex;align-items:center;gap:10px;margin-left:auto}
+.upload-top{
+  background:var(--primary);color:white;border:0;border-radius:25px;
+  padding:11px 17px;font-weight:700
+}
+.avatar{
+  width:38px;height:38px;border-radius:50%;display:grid;
+  place-items:center;background:var(--primary);color:white;font-weight:800;
+  overflow:hidden;flex-shrink:0
+}
+.avatar img,.creator-avatar img{width:100%;height:100%;object-fit:cover}
+.layout{display:flex}
+.sidebar{
+  width:var(--sidebar);position:fixed;top:70px;bottom:0;left:0;
+  background:var(--surface);border-right:1px solid var(--border);
+  padding:20px 12px;overflow-y:auto;z-index:30;
+  transition:transform .25s ease,width .25s ease
+}
+.nav-link{
+  display:flex;align-items:center;gap:16px;padding:13px 15px;
+  border-radius:10px;margin-bottom:5px;font-size:14px;font-weight:600;
+  color:var(--muted);cursor:pointer
+}
+.nav-link i{width:20px;text-align:center;font-size:17px}
+.nav-link:hover,.nav-link.active{background:#eeedff;color:var(--primary)}
+body.dark .nav-link:hover,body.dark .nav-link.active{background:#292643}
+.nav-heading{font-size:11px;color:var(--muted);font-weight:800;margin:22px 14px 10px}
+.main{margin-left:var(--sidebar);width:calc(100% - var(--sidebar));padding:25px 28px 60px;transition:margin .25s ease,width .25s ease}
+.welcome{
+  padding:30px;border-radius:18px;color:white;
+  background:linear-gradient(115deg,#5148e8,#635bff,#06b6d4);
+  margin-bottom:25px;display:flex;align-items:center;justify-content:space-between;gap:20px
+}
+.welcome h1{font-size:27px;margin-bottom:9px}
+.welcome p{opacity:.9;font-size:14px;line-height:1.6}
+.welcome button{
+  background:white;color:var(--primary);border:0;border-radius:25px;
+  padding:13px 20px;font-weight:800;white-space:nowrap
+}
+.categories{display:flex;gap:10px;overflow:auto;padding-bottom:20px}
+.category{
+  border:1px solid var(--border);background:var(--surface);
+  color:var(--text);padding:9px 17px;border-radius:22px;white-space:nowrap;
+  font-size:13px;font-weight:600
+}
+.category.active{background:var(--text);color:var(--surface)}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:15px 0}
+.section-title h2{font-size:20px}
+.section-title small{color:var(--muted)}
+.video-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 18px}
+.video-card{min-width:0;cursor:pointer}
+.thumbnail{
+  aspect-ratio:16/9;border-radius:13px;background:#222;
+  overflow:hidden;position:relative;margin-bottom:12px
+}
+.thumbnail video,.thumbnail img{width:100%;height:100%;object-fit:cover}
+.thumbnail .placeholder{
+  height:100%;display:grid;place-items:center;color:white;
+  background:linear-gradient(135deg,#24244a,#635bff,#06b6d4);font-size:35px
+}
+.duration{
+  position:absolute;bottom:9px;right:9px;background:#000c;color:white;
+  border-radius:5px;padding:4px 7px;font-size:11px
+}
+.video-info{display:flex;gap:11px}
+.creator-avatar{
+  flex-shrink:0;width:38px;height:38px;border-radius:50%;
+  display:grid;place-items:center;background:#e7e4ff;color:var(--primary);font-weight:800;overflow:hidden
+}
+.video-info h3{font-size:14px;line-height:1.5;margin-bottom:6px}
+.video-info p{font-size:12px;color:var(--muted);line-height:1.7}
+.empty{
+  grid-column:1/-1;background:var(--surface);border:1px dashed var(--border);
+  border-radius:16px;padding:50px 20px;text-align:center;color:var(--muted)
+}
+.empty i{font-size:40px;color:var(--primary);margin-bottom:15px}
+.empty h3{color:var(--text);margin-bottom:8px}
+.modal{
+  display:none;position:fixed;inset:0;background:#000a;z-index:50;
+  align-items:center;justify-content:center;padding:15px
+}
+.modal.show{display:flex}
+.modal-content{
+  background:var(--surface);color:var(--text);width:min(620px,100%);
+  max-height:92vh;overflow:auto;border-radius:18px;padding:25px;
+  box-shadow:var(--shadow)
+}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.modal-header h2{font-size:20px}
+.close{
+  border:0;background:var(--bg);color:var(--text);
+  width:35px;height:35px;border-radius:50%
+}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:8px}
+.field input,.field textarea,.field select{
+  width:100%;padding:13px;border:1px solid var(--border);
+  background:var(--bg);color:var(--text);border-radius:10px;outline:0
+}
+.field textarea{min-height:90px;resize:vertical}
+.dropzone{
+  border:2px dashed var(--border);padding:28px 15px;border-radius:14px;
+  text-align:center;cursor:pointer;color:var(--muted)
+}
+.dropzone i{font-size:32px;color:var(--primary);margin-bottom:12px}
+.dropzone strong{display:block;color:var(--text);margin-bottom:7px}
+.progress-area{display:none;margin:18px 0}
+.progress-track{height:10px;background:var(--border);border-radius:20px;overflow:hidden}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--primary),var(--accent));transition:width .2s}
+.progress-text{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:8px}
+.upload-controls{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.upload-controls button,.primary-btn,.secondary-btn{
+  border:0;border-radius:9px;padding:11px 15px;font-weight:700
+}
+.primary-btn{background:var(--primary);color:white;width:100%}
+.secondary-btn{background:var(--bg);color:var(--text)}
+.upload-controls button{background:var(--bg);color:var(--text)}
+.notice{font-size:12px;line-height:1.6;color:var(--muted);margin-top:12px}
+#status{font-size:13px;margin-top:12px;line-height:1.5}
+.player-content{width:min(950px,100%)}
+.player-content video{width:100%;max-height:65vh;background:#000;border-radius:12px}
+.player-details{padding-top:15px}
+.player-details h2{font-size:19px;margin-bottom:9px}
+.player-details p{font-size:13px;color:var(--muted);line-height:1.7}
+.player-actions{display:flex;gap:10px;margin-top:15px;flex-wrap:wrap}
+.player-actions button{padding:10px 15px;border:0;border-radius:20px;background:var(--bg);color:var(--text)}
+.player-actions button.selected{background:#eeedff;color:var(--primary)}
+body.dark .player-actions button.selected{background:#292643;color:#b8b3ff}
+.auth-note{background:var(--bg);border-radius:10px;padding:12px;font-size:13px;line-height:1.6;margin-bottom:16px}
+footer{padding:30px 0;color:var(--muted);font-size:12px;text-align:center}
+.mobile-overlay{display:none}
+@media(max-width:1100px){.video-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:750px){
+  .topbar{padding:0 12px;gap:9px;height:62px}
+  .brand{font-size:17px}.brand-icon{width:34px;height:34px}
+  .search{max-width:none}.search input{padding:10px 5px}
+  .upload-top{font-size:0;padding:10px 13px}.upload-top i{font-size:16px}
+  .sidebar{width:250px;top:62px;transform:translateX(-100%);box-shadow:var(--shadow)}
+  .sidebar.mobile-open{transform:translateX(0)}
+  .sidebar .nav-link{justify-content:flex-start;padding:13px 15px}
+  .sidebar .nav-link span,.sidebar .nav-heading{display:block}
+  .sidebar .nav-link i{font-size:17px}
+  .mobile-overlay.show{display:block;position:fixed;inset:62px 0 0;background:#0008;z-index:25}
+  .main{margin-left:0;width:100%;padding:17px 13px 40px}
+  .welcome{padding:22px;align-items:flex-start;flex-direction:column}
+  .welcome h1{font-size:22px}
+  .video-grid{grid-template-columns:1fr;gap:22px}
+}
+@media(min-width:751px){
+  .sidebar.collapsed{width:0;padding-left:0;padding-right:0;overflow:hidden;border:0}
+  .main.expanded{margin-left:0;width:100%}
+}
+@media(max-width:390px){.brand span{display:none}.top-actions{gap:3px}.top-actions .icon-btn{width:34px}}
+</style>
+</head>
+
+<body>
+<header class="topbar">
+  <button class="icon-btn" id="menuToggle" title="Toggle menu"><i class="fas fa-bars"></i></button>
+  <a class="brand" href="videos.html">
+    <div class="brand-icon"><i class="fas fa-play"></i></div>
+    Netra<span>Tube</span>
+  </a>
+  <div class="search">
+    <i class="fas fa-search"></i>
+    <input id="searchInput" type="search" placeholder="Search videos...">
+  </div>
+  <div class="top-actions">
+    <a href="Settings.html" class="icon-btn" title="Menu & Settings" aria-label="Menu and Settings"><i class="fas fa-gear"></i></a>
+    <button class="icon-btn" id="notificationsButton" title="Notifications"><i class="far fa-bell"></i></button>
+    <button class="upload-top" id="topUpload"><i class="fas fa-plus"></i> Upload</button>
+    <a href="Profile Page.html" class="avatar" id="userAvatar" title="My profile">N</a>
+  </div>
+</header>
+
+<div class="mobile-overlay" id="mobileOverlay"></div>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+  <a href="HomePage.html" class="nav-link"><i class="fas fa-house"></i><span>Netra Home</span></a>
+  <a href="videos.html" class="nav-link active"><i class="fas fa-play-circle"></i><span>NetraTube</span></a>
+  <a href="#" class="nav-link" data-view="trending"><i class="fas fa-fire"></i><span>Trending</span></a>
+  <a href="#" class="nav-link" data-view="all"><i class="fas fa-film"></i><span>Videos</span></a>
+
+  <div class="nav-heading">YOUR LIBRARY</div>
+  <a href="#" class="nav-link" data-view="history"><i class="fas fa-clock"></i><span>History</span></a>
+  <a href="#" class="nav-link" data-view="later"><i class="fas fa-bookmark"></i><span>Watch Later</span></a>
+  <a href="#" class="nav-link" data-view="liked"><i class="fas fa-thumbs-up"></i><span>Liked Videos</span></a>
+
+  <div class="nav-heading">CREATE</div>
+  <a href="#" class="nav-link" id="sidebarUpload"><i class="fas fa-cloud-arrow-up"></i><span>Upload Video</span></a>
+  <a href="#" class="nav-link" id="creatorStudio"><i class="fas fa-chart-line"></i><span>Creator Studio</span></a>
+
+  <div class="nav-heading">EXPLORE</div>
+  <a href="Newspage.html" class="nav-link"><i class="fas fa-newspaper"></i><span>News</span></a>
+  <a href="#" class="nav-link" data-category-link="Music"><i class="fas fa-music"></i><span>Music</span></a>
+  <a href="#" class="nav-link" data-category-link="Gaming"><i class="fas fa-gamepad"></i><span>Gaming</span></a>
+  <a href="#" class="nav-link" data-category-link="Education"><i class="fas fa-graduation-cap"></i><span>Education</span></a>
+</aside>
+
+<main class="main" id="main">
+  <section class="welcome">
+    <div>
+      <h1>Welcome to NetraTube</h1>
+      <p>Watch, discover and share videos with the Netra community.<br>
+      Your creativity deserves a place to shine.</p>
+    </div>
+    <button id="welcomeUpload"><i class="fas fa-cloud-upload-alt"></i> Upload a video</button>
+  </section>
+
+  <div class="categories" id="categories">
+    <button class="category active" data-category="All">All</button>
+    <button class="category" data-category="Music">Music</button>
+    <button class="category" data-category="Education">Education</button>
+    <button class="category" data-category="Gaming">Gaming</button>
+    <button class="category" data-category="Technology">Technology</button>
+    <button class="category" data-category="Entertainment">Entertainment</button>
+    <button class="category" data-category="News">News</button>
+    <button class="category" data-category="Sports">Sports</button>
+  </div>
+
+  <div class="section-title" id="videos">
+    <h2 id="sectionHeading">Discover videos</h2>
+    <small id="videoCount">Loading videos...</small>
+  </div>
+
+  <div class="video-grid" id="videoGrid">
+    <div class="empty"><i class="fas fa-circle-notch fa-spin"></i><h3>Loading videos...</h3></div>
+  </div>
+
+  <footer>© 2026 NetraTube. A part of Netra.</footer>
+</main>
+</div>
+
+<!-- UPLOAD MODAL -->
+<div class="modal" id="uploadModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2><i class="fas fa-cloud-upload-alt"></i> Upload your video</h2>
+      <button class="close" data-close="uploadModal"><i class="fas fa-times"></i></button>
+    </div>
+
+    <div class="auth-note" id="authNotice">
+      Sign in to Netra to publish videos. Only authenticated accounts can upload.
+    </div>
+
+    <form id="uploadForm">
+      <div class="field">
+        <label>Video file</label>
+        <label class="dropzone" for="videoFile">
+          <i class="fas fa-cloud-arrow-up"></i>
+          <strong>Choose a video to upload</strong>
+          <span>MP4, WebM or MOV. Maximum file size: 100 GB.</span>
+        </label>
+        <input type="file" id="videoFile" accept="video/mp4,video/webm,video/quicktime,video/ogg" hidden required>
+        <div id="fileInfo" class="notice">No video selected.</div>
+      </div>
+
+      <div class="field">
+        <label for="videoTitle">Video title</label>
+        <input id="videoTitle" maxlength="150" placeholder="Give your video a title" required>
+      </div>
+
+      <div class="field">
+        <label for="videoDescription">Description</label>
+        <textarea id="videoDescription" maxlength="5000" placeholder="Tell viewers about your video"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="videoCategory">Category</label>
+        <select id="videoCategory">
+          <option>Entertainment</option>
+          <option>Education</option>
+          <option>Music</option>
+          <option>Gaming</option>
+          <option>Technology</option>
+          <option>News</option>
+          <option>Sports</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <div class="progress-area" id="progressArea">
+        <div class="progress-text">
+          <span id="progressLabel">Preparing upload...</span>
+          <strong id="progressPercent">0%</strong>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="upload-controls">
+          <button type="button" id="pauseUpload">Pause</button>
+          <button type="button" id="resumeUpload">Resume</button>
+          <button type="button" id="cancelUpload">Cancel</button>
+        </div>
+      </div>
+
+      <button type="submit" class="primary-btn" id="uploadButton">
+        <i class="fas fa-cloud-upload-alt"></i> Publish video
+      </button>
+      <p class="notice">
+        Large uploads may take a long time and use significant data. Keep this page open
+        and your device connected to the internet while uploading.
+      </p>
+      <div id="status" role="status"></div>
+    </form>
+  </div>
+</div>
+
+<!-- PLAYER MODAL -->
+<div class="modal" id="playerModal">
+  <div class="modal-content player-content">
+    <div class="modal-header">
+      <h2>NetraTube Player</h2>
+      <button class="close" data-close="playerModal"><i class="fas fa-times"></i></button>
+    </div>
+    <video id="playerVideo" controls playsinline></video>
+    <div class="player-details">
+      <h2 id="playerTitle"></h2>
+      <p id="playerDescription"></p>
+      <div class="player-actions">
+        <button id="likeButton"><i class="far fa-thumbs-up"></i> Like</button>
+        <button id="watchLaterButton"><i class="far fa-bookmark"></i> Watch Later</button>
+        <button id="shareButton"><i class="fas fa-share"></i> Share</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import {
+  getFirestore, collection, addDoc, getDocs, query, orderBy,
+  serverTimestamp, doc, updateDoc, increment
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+import {
+  getStorage, ref, uploadBytesResumable, getDownloadURL
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js";
+
+/* FIREBASE CONFIGURATION */
+
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+
+const firebaseConfigured =
+  firebaseConfig.apiKey !== "YOUR_API_KEY" &&
+  firebaseConfig.projectId !== "YOUR_PROJECT_ID" &&
+  firebaseConfig.appId !== "YOUR_APP_ID";
+
+let app, auth, db, storage;
+
+if (firebaseConfigured) {
+  app = initializeApp(firebaseConfig);
+  auth = getAuth(app);
+  db = getFirestore(app);
+  storage = getStorage(app);
+}
+
+/* APPLICATION STATE */
+
+const $ = id => document.getElementById(id);
+const MAX_UPLOAD_BYTES = 100 * 1024 * 1024 * 1024;
+
+let currentUser = null;
+let uploadTask = null;
+let selectedFile = null;
+let currentVideo = null;
+let activeCategory = "All";
+let activeView = "all";
+let allVideos = [];
+
+const STORAGE_KEYS = {
+  history: "netraTubeHistory",
+  later: "netraTubeWatchLater",
+  liked: "netraTubeLikedVideos"
+};
+
+function readList(key) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(value) ? value : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveList(key, list) {
+  localStorage.setItem(key, JSON.stringify(list));
+}
+
+function getHistory() { return readList(STORAGE_KEYS.history); }
+function getWatchLater() { return readList(STORAGE_KEYS.later); }
+function getLiked() { return readList(STORAGE_KEYS.liked); }
+
+function isSaved(list, id) {
+  return list.some(item => item.id === id);
+}
+
+function saveVideoToList(key, video) {
+  const list = readList(key).filter(item => item.id !== video.id);
+  list.unshift({
+    id: video.id,
+    title: video.title || "Untitled video",
+    description: video.description || "",
+    videoUrl: video.videoUrl || "",
+    creatorName: video.creatorName || "Netra creator",
+    category: video.category || "Video",
+    views: Number(video.views || 0),
+    savedAt: Date.now()
+  });
+  saveList(key, list);
+}
+
+function removeVideoFromList(key, id) {
+  saveList(key, readList(key).filter(item => item.id !== id));
+}
+
+function showModal(id) { $(id).classList.add("show"); }
+
+function hideModal(id) {
+  $(id).classList.remove("show");
+  if (id === "playerModal") {
+    $("playerVideo").pause();
+  }
+}
+
+function formatBytes(bytes) {
+  if (!bytes) return "0 B";
+  const units = ["B","KB","MB","GB","TB"];
+  const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+  return (bytes / Math.pow(1024,index)).toFixed(index ? 2 : 0) + " " + units[index];
+}
+
+function escapeHTML(value = "") {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  })[char]);
+}
+
+/* PROFILE PHOTO AND NAME SYNC */
+
+function loadNetraProfile() {
+  let user = {};
+  try {
+    user = JSON.parse(localStorage.getItem("netraUser") || "{}") || {};
+  } catch {
+    user = {};
+  }
+
+  const avatar = $("userAvatar");
+  const image = user.profileImage;
+  const name = user.name || user.username || "N";
+
+  if (image) {
+    avatar.innerHTML = `<img src="${image}" alt="Profile photo">`;
+  } else {
+    avatar.textContent = name.charAt(0).toUpperCase();
+  }
+
+  avatar.title = user.name || user.username || "My profile";
+}
+
+loadNetraProfile();
+
+/* GLOBAL DARK MODE — CONTROLLED BY SETTINGS.HTML */
+
+function applyGlobalTheme() {
+  const theme = localStorage.getItem("netra-theme");
+  document.body.classList.toggle("dark", theme === "dark");
+}
+
+applyGlobalTheme();
+
+window.addEventListener("storage", event => {
+  if (event.key === "netraUser") loadNetraProfile();
+
+  if (event.key === "netra-theme") {
+    applyGlobalTheme();
+  }
+
+  if (Object.values(STORAGE_KEYS).includes(event.key)) {
+    renderVideos();
+  }
+});
+
+window.addEventListener("focus", () => {
+  loadNetraProfile();
+  applyGlobalTheme();
+  renderVideos();
+});
+
+window.addEventListener("pageshow", applyGlobalTheme);
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) applyGlobalTheme();
+});
+
+/* AUTHENTICATION */
+
+if (firebaseConfigured) {
+  onAuthStateChanged(auth, user => {
+    currentUser = user;
+
+    $("authNotice").textContent = user
+      ? "Signed in as " + (user.email || user.uid) + ". You can publish a video."
+      : "You are not signed in. Sign in to your Netra account before uploading.";
+
+    $("uploadButton").disabled = !user;
+    $("uploadButton").style.opacity = user ? "1" : ".55";
+
+    if (user && !localStorage.getItem("netraUser")) {
+      $("userAvatar").textContent =
+        (user.displayName || user.email || "N").charAt(0).toUpperCase();
+    }
+  });
+} else {
+  $("authNotice").textContent =
+    "Firebase is not configured yet. Add your Firebase project settings in the code to enable cloud uploads.";
+  $("uploadButton").disabled = true;
+}
+
+/* VIDEO LOADING */
+
+async function loadVideos() {
+  if (!firebaseConfigured) {
+    allVideos = [];
+    renderVideos();
+    return;
+  }
+
+  try {
+    const videosQuery = query(
+      collection(db, "videos"),
+      orderBy("createdAt", "desc")
+    );
+
+    const snapshot = await getDocs(videosQuery);
+
+    allVideos = snapshot.docs.map(item => ({
+      id: item.id,
+      ...item.data()
+    }));
+
+    renderVideos();
+  } catch (error) {
+    console.error("Video loading error:", error);
+    $("videoGrid").innerHTML = `
+      <div class="empty">
+        <i class="fas fa-triangle-exclamation"></i>
+        <h3>Unable to load videos</h3>
+        <p>Check your Firestore setup and security rules.</p>
+      </div>`;
+    $("videoCount").textContent = "Unavailable";
+  }
+}
+
+/* DISPLAY VIDEOS AND LIBRARY */
+
+function renderVideos() {
+  let source = [...allVideos];
+
+  if (activeView === "history") {
+    const history = getHistory();
+    source = history.map(saved => allVideos.find(video => video.id === saved.id) || saved);
+    $("sectionHeading").textContent = "Watch History";
+  } else if (activeView === "later") {
+    const later = getWatchLater();
+    source = later.map(saved => allVideos.find(video => video.id === saved.id) || saved);
+    $("sectionHeading").textContent = "Watch Later";
+  } else if (activeView === "liked") {
+    const liked = getLiked();
+    source = liked.map(saved => allVideos.find(video => video.id === saved.id) || saved);
+    $("sectionHeading").textContent = "Liked Videos";
+  } else if (activeView === "trending") {
+    source.sort((a,b) => Number(b.views || 0) - Number(a.views || 0));
+    $("sectionHeading").textContent = "Trending Videos";
+  } else {
+    $("sectionHeading").textContent = "Discover videos";
+  }
+
+  const term = $("searchInput").value.trim().toLowerCase();
+
+  const filtered = source.filter(video => {
+    const categoryMatch =
+      activeCategory === "All" || video.category === activeCategory;
+
+    const searchMatch =
+      !term ||
+      (video.title || "").toLowerCase().includes(term) ||
+      (video.description || "").toLowerCase().includes(term) ||
+      (video.creatorName || "").toLowerCase().includes(term);
+
+    return categoryMatch && searchMatch;
+  });
+
+  $("videoCount").textContent = filtered.length + " videos";
+
+  if (!filtered.length) {
+    let message = "Be among the first creators to publish on NetraTube.";
+
+    if (activeView === "history") message = "Videos you watch will appear here.";
+    if (activeView === "later") message = "Save videos to watch later and find them here.";
+    if (activeView === "liked") message = "Videos you like will appear here.";
+
+    $("videoGrid").innerHTML = `
+      <div class="empty">
+        <i class="fas fa-video"></i>
+        <h3>No videos found</h3>
+        <p>${message}</p>
+      </div>`;
+    return;
+  }
+
+  $("videoGrid").innerHTML = filtered.map(video => `
+    <article class="video-card" data-video-id="${escapeHTML(video.id)}">
+      <div class="thumbnail">
+        <div class="placeholder"><i class="fas fa-play-circle"></i></div>
+        <span class="duration">${escapeHTML(video.category || "Video")}</span>
+      </div>
+      <div class="video-info">
+        <div class="creator-avatar">
+          ${escapeHTML((video.creatorName || "N").charAt(0).toUpperCase())}
+        </div>
+        <div>
+          <h3>${escapeHTML(video.title || "Untitled video")}</h3>
+          <p>${escapeHTML(video.creatorName || "Netra creator")}</p>
+          <p>${Number(video.views || 0).toLocaleString()} views</p>
+        </div>
+      </div>
+    </article>
+  `).join("");
+
+  document.querySelectorAll(".video-card").forEach(card => {
+    card.addEventListener("click", () => {
+      const video = filtered.find(item => item.id === card.dataset.videoId);
+      if (video) openPlayer(video);
+    });
+  });
+}
+
+/* PLAYER AND HISTORY */
+
+async function openPlayer(video) {
+  currentVideo = video;
+
+  $("playerTitle").textContent = video.title || "Untitled video";
+  $("playerDescription").textContent = video.description || "";
+
+  $("playerVideo").src = video.videoUrl || "";
+  $("playerVideo").load();
+
+  saveVideoToList(STORAGE_KEYS.history, video);
+
+  updatePlayerButtons();
+  showModal("playerModal");
+
+  if (firebaseConfigured && video.videoUrl && allVideos.some(item => item.id === video.id)) {
+    try {
+      await updateDoc(doc(db, "videos", video.id), {
+        views: increment(1)
+      });
+
+      video.views = (video.views || 0) + 1;
+    } catch (error) {
+      console.warn("View count update failed:", error);
+    }
+  }
+
+  renderVideos();
+}
+
+function updatePlayerButtons() {
+  if (!currentVideo) return;
+
+  const liked = isSaved(getLiked(), currentVideo.id);
+  const later = isSaved(getWatchLater(), currentVideo.id);
+
+  $("likeButton").classList.toggle("selected", liked);
+  $("likeButton").innerHTML = liked
+    ? '<i class="fas fa-thumbs-up"></i> Liked'
+    : '<i class="far fa-thumbs-up"></i> Like';
+
+  $("watchLaterButton").classList.toggle("selected", later);
+  $("watchLaterButton").innerHTML = later
+    ? '<i class="fas fa-bookmark"></i> Saved'
+    : '<i class="far fa-bookmark"></i> Watch Later';
+}
+
+/* FILE SELECTION */
+
+$("videoFile").addEventListener("change", event => {
+  const file = event.target.files[0];
+  selectedFile = null;
+
+  if (!file) {
+    $("fileInfo").textContent = "No video selected.";
+    return;
+  }
+
+  if (!file.type.startsWith("video/")) {
+    $("status").textContent = "Please select a valid video file.";
+    event.target.value = "";
+    return;
+  }
+
+  if (file.size > MAX_UPLOAD_BYTES) {
+    $("status").textContent = "This file is larger than the configured 100 GB limit.";
+    event.target.value = "";
+    return;
+  }
+
+  selectedFile = file;
+  $("fileInfo").textContent = file.name + " • " + formatBytes(file.size);
+  $("videoTitle").value =
+    file.name.replace(/\.[^/.]+$/, "").replace(/[_-]/g, " ");
+  $("status").textContent = "";
+});
+
+/* CLOUD VIDEO UPLOAD */
+
+$("uploadForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!firebaseConfigured) {
+    $("status").textContent = "Configure Firebase before uploading.";
+    return;
+  }
+
+  if (!currentUser) {
+    $("status").textContent = "Please sign in to your Netra account first.";
+    return;
+  }
+
+  if (!selectedFile) {
+    $("status").textContent = "Choose a video file first.";
+    return;
+  }
+
+  const title = $("videoTitle").value.trim();
+  if (!title) {
+    $("status").textContent = "Enter a video title.";
+    return;
+  }
+
+  const file = selectedFile;
+  const category = $("videoCategory").value;
+  const description = $("videoDescription").value.trim();
+
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  const videoId = crypto.randomUUID();
+  const storagePath = `videos/${currentUser.uid}/${videoId}/${safeName}`;
+  const storageRef = ref(storage, storagePath);
+
+  $("progressArea").style.display = "block";
+  $("uploadButton").disabled = true;
+  $("status").textContent = "Starting secure cloud upload...";
+
+  try {
+    const task = uploadBytesResumable(storageRef, file, {
+      contentType: file.type,
+      customMetadata: {
+        ownerUid: currentUser.uid,
+        originalName: file.name
+      }
+    });
+
+    uploadTask = task;
+
+    task.on("state_changed",
+      snapshot => {
+        const percent = snapshot.totalBytes
+          ? (snapshot.bytesTransferred / snapshot.totalBytes) * 100
+          : 0;
+
+        $("progressFill").style.width = percent + "%";
+        $("progressPercent").textContent = percent.toFixed(1) + "%";
+        $("progressLabel").textContent =
+          formatBytes(snapshot.bytesTransferred) + " of " +
+          formatBytes(snapshot.totalBytes) + " uploaded";
+
+        $("status").textContent =
+          snapshot.state === "paused" ? "Upload paused." : "Uploading your video...";
+      },
+      error => {
+        console.error("Upload failed:", error);
+        $("status").textContent = "Upload failed: " + error.message;
+        $("uploadButton").disabled = false;
+        uploadTask = null;
+      },
+      async () => {
+        try {
+          const videoUrl = await getDownloadURL(task.snapshot.ref);
+
+          await addDoc(collection(db, "videos"), {
+            title,
+            description,
+            category,
+            videoUrl,
+            storagePath,
+            fileName: file.name,
+            fileSize: file.size,
+            contentType: file.type,
+            creatorUid: currentUser.uid,
+            creatorName: currentUser.displayName || currentUser.email || "Netra creator",
+            views: 0,
+            likes: 0,
+            createdAt: serverTimestamp()
+          });
+
+          $("progressFill").style.width = "100%";
+          $("progressPercent").textContent = "100%";
+          $("progressLabel").textContent = "Upload complete";
+          $("status").textContent = "Your video has been uploaded and published successfully!";
+
+          $("uploadButton").disabled = false;
+          $("uploadButton").innerHTML = '<i class="fas fa-check"></i> Published';
+
+          uploadTask = null;
+          selectedFile = null;
+          $("videoFile").value = "";
+
+          await loadVideos();
+
+        } catch (error) {
+          console.error("Publishing error:", error);
+          $("status").textContent =
+            "The video uploaded, but publishing its details failed. Check Firestore permissions.";
+          $("uploadButton").disabled = false;
+          uploadTask = null;
+        }
+      }
+    );
+
+  } catch (error) {
+    console.error(error);
+    $("status").textContent = error.message;
+    $("uploadButton").disabled = false;
+  }
+});
+
+/* PAUSE, RESUME AND CANCEL */
+
+$("pauseUpload").addEventListener("click", () => {
+  if (uploadTask) uploadTask.pause();
+});
+
+$("resumeUpload").addEventListener("click", () => {
+  if (uploadTask) uploadTask.resume();
+});
+
+$("cancelUpload").addEventListener("click", () => {
+  if (!uploadTask) return;
+
+  uploadTask.cancel();
+  uploadTask = null;
+  $("status").textContent = "Upload cancelled.";
+  $("uploadButton").disabled = false;
+  $("progressArea").style.display = "none";
+});
+
+/* CATEGORY AND SEARCH */
+
+$("categories").addEventListener("click", event => {
+  const button = event.target.closest(".category");
+  if (!button) return;
+
+  document.querySelectorAll(".category").forEach(item =>
+    item.classList.remove("active")
+  );
+
+  button.classList.add("active");
+  activeCategory = button.dataset.category;
+  activeView = "all";
+  renderVideos();
+});
+
+$("searchInput").addEventListener("input", renderVideos);
+
+/* SIDEBAR LIBRARY NAVIGATION */
+
+function setView(view) {
+  activeView = view;
+  activeCategory = "All";
+
+  document.querySelectorAll(".category").forEach(item =>
+    item.classList.toggle("active", item.dataset.category === "All")
+  );
+
+  document.querySelectorAll(".sidebar .nav-link").forEach(link =>
+    link.classList.remove("active")
+  );
+
+  const activeLink = document.querySelector(`[data-view="${view}"]`);
+  if (activeLink) activeLink.classList.add("active");
+
+  renderVideos();
+  closeMobileMenu();
+}
+
+document.querySelectorAll("[data-view]").forEach(link => {
+  link.addEventListener("click", event => {
+    event.preventDefault();
+    setView(link.dataset.view);
+  });
+});
+
+document.querySelectorAll("[data-category-link]").forEach(link => {
+  link.addEventListener("click", event => {
+    event.preventDefault();
+
+    activeView = "all";
+    activeCategory = link.dataset.categoryLink;
+
+    document.querySelectorAll(".category").forEach(item =>
+      item.classList.toggle("active", item.dataset.category === activeCategory)
+    );
+
+    document.querySelectorAll(".sidebar .nav-link").forEach(item =>
+      item.classList.remove("active")
+    );
+
+    renderVideos();
+    closeMobileMenu();
+  });
+});
+
+/* LIKE VIDEOS */
+
+$("likeButton").addEventListener("click", async () => {
+  if (!currentVideo) return;
+
+  const liked = getLiked();
+  const alreadyLiked = isSaved(liked, currentVideo.id);
+
+  if (alreadyLiked) {
+    removeVideoFromList(STORAGE_KEYS.liked, currentVideo.id);
+  } else {
+    saveVideoToList(STORAGE_KEYS.liked, currentVideo);
+
+    if (firebaseConfigured && currentUser && allVideos.some(item => item.id === currentVideo.id)) {
+      try {
+        await updateDoc(doc(db, "videos", currentVideo.id), {
+          likes: increment(1)
+        });
+        currentVideo.likes = (currentVideo.likes || 0) + 1;
+      } catch (error) {
+        console.warn("Like count update failed:", error);
+      }
+    }
+  }
+
+  updatePlayerButtons();
+  renderVideos();
+});
+
+/* WATCH LATER */
+
+$("watchLaterButton").addEventListener("click", () => {
+  if (!currentVideo) return;
+
+  if (isSaved(getWatchLater(), currentVideo.id)) {
+    removeVideoFromList(STORAGE_KEYS.later, currentVideo.id);
+  } else {
+    saveVideoToList(STORAGE_KEYS.later, currentVideo);
+  }
+
+  updatePlayerButtons();
+  renderVideos();
+});
+
+/* SHARE */
+
+$("shareButton").addEventListener("click", async () => {
+  if (!currentVideo) return;
+
+  const shareData = {
+    title: currentVideo.title,
+    text: currentVideo.description || "Watch this on NetraTube",
+    url: currentVideo.videoUrl
+  };
+
+  try {
+    if (navigator.share) {
+      await navigator.share(shareData);
+    } else {
+      await navigator.clipboard.writeText(shareData.url);
+      alert("Video link copied.");
+    }
+  } catch (error) {
+    console.log("Share cancelled or unavailable.", error);
+  }
+});
+
+/* INTERFACE CONTROLS */
+
+function openUpload() {
+  showModal("uploadModal");
+}
+
+$("topUpload").addEventListener("click", openUpload);
+$("sidebarUpload").addEventListener("click", event => {
+  event.preventDefault();
+  openUpload();
+  closeMobileMenu();
+});
+$("welcomeUpload").addEventListener("click", openUpload);
+
+document.querySelectorAll("[data-close]").forEach(button => {
+  button.addEventListener("click", () => hideModal(button.dataset.close));
+});
+
+document.querySelectorAll(".modal").forEach(modal => {
+  modal.addEventListener("click", event => {
+    if (event.target === modal) hideModal(modal.id);
+  });
+});
+
+/* RESPONSIVE SIDEBAR */
+
+function closeMobileMenu() {
+  $("sidebar").classList.remove("mobile-open");
+  $("mobileOverlay").classList.remove("show");
+}
+
+$("menuToggle").addEventListener("click", () => {
+  const sidebar = $("sidebar");
+  const main = $("main");
+
+  if (window.innerWidth > 750) {
+    sidebar.classList.toggle("collapsed");
+    main.classList.toggle("expanded");
+  } else {
+    sidebar.classList.toggle("mobile-open");
+    $("mobileOverlay").classList.toggle("show");
+  }
+});
+
+$("mobileOverlay").addEventListener("click", closeMobileMenu);
+
+window.addEventListener("resize", () => {
+  if (window.innerWidth > 750) closeMobileMenu();
+});
+
+/* NOTIFICATIONS */
+
+$("notificationsButton").addEventListener("click", () => {
+  alert("Your NetraTube notifications will appear here when notification services are connected.");
+});
+
+/* CREATOR STUDIO */
+
+$("creatorStudio").addEventListener("click", event => {
+  event.preventDefault();
+  closeMobileMenu();
+
+  if (!currentUser) {
+    alert("Sign in to access Creator Studio.");
+    return;
+  }
+
+  alert("Creator Studio is ready for the next development stage.");
+});
+
+/* START */
+
+loadVideos();
+</script>
+</body>
+</html>

@@ -1,0 +1,1487 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Netra | Groups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<script>
+/* Apply the saved Netra theme before the page renders */
+(function () {
+    try {
+        document.documentElement.classList.toggle(
+            "dark",
+            localStorage.getItem("netra-theme") === "dark"
+        );
+    } catch (error) {}
+})();
+</script>
+
+<style>
+:root {
+    --primary: #635bff;
+    --blue: #1769ff;
+    --bg: #f5f6fb;
+    --card: #ffffff;
+    --text: #202337;
+    --muted: #85899b;
+    --border: #e9eaf1;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    transition: background .25s ease, color .25s ease;
+}
+
+/* GLOBAL NETRA DARK MODE */
+html.dark,
+body.dark {
+    --bg: #0d1220;
+    --card: #171e2e;
+    --text: #edf2ff;
+    --muted: #a1a9bc;
+    --border: #2b3448;
+    color-scheme: dark;
+}
+
+body.dark .sidebar a:hover,
+body.dark .sidebar a.active {
+    background: #252344;
+    color: #a9a3ff;
+}
+
+body.dark .sidebar a.active i,
+body.dark .sidebar a:hover i {
+    color: #a9a3ff;
+}
+
+body.dark .topbar-profile,
+body.dark .avatar {
+    background: #252344;
+    color: #a9a3ff;
+}
+
+body.dark .group-cover,
+body.dark .group-banner {
+    background: linear-gradient(120deg, #39318f, #123b80);
+}
+
+body.dark .primary-btn:hover {
+    background: #5048e8;
+}
+
+body.dark input,
+body.dark textarea,
+body.dark select {
+    color-scheme: dark;
+}
+
+button, input, textarea, select {
+    font-family: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.topbar {
+    height: 65px;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 25px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo {
+    color: var(--primary);
+    font-size: 25px;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.logo span {
+    color: var(--text);
+}
+
+.topbar-profile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 43px;
+    height: 43px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #eeedff;
+    color: var(--primary);
+    text-decoration: none;
+    font-size: 17px;
+    font-weight: 800;
+    border: 2px solid var(--primary);
+    flex-shrink: 0;
+    transition: .2s;
+}
+
+.topbar-profile:hover {
+    transform: scale(1.06);
+}
+
+.topbar-profile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+}
+
+#groupsProfileInitial {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+.page-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 25px;
+    max-width: 1500px;
+    margin: auto;
+    padding: 22px;
+}
+
+.sidebar {
+    width: 230px;
+    flex-shrink: 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 15px 10px;
+    position: sticky;
+    top: 85px;
+    min-height: calc(100vh - 110px);
+}
+
+.sidebar a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 14px;
+    margin-bottom: 5px;
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    transition: .2s;
+}
+
+.sidebar a i {
+    width: 22px;
+    font-size: 18px;
+    text-align: center;
+    color: var(--muted);
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #eeedff;
+    color: var(--primary);
+}
+
+.sidebar a.active i,
+.sidebar a:hover i {
+    color: var(--primary);
+}
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    max-width: 1000px;
+}
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.page-heading h1 {
+    font-size: 25px;
+    margin-bottom: 5px;
+}
+
+.page-heading p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.primary-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 12px 17px;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.primary-btn:hover {
+    background: #5048e8;
+}
+
+.secondary-btn {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    border-radius: 9px;
+    font-weight: 600;
+}
+
+.tabs {
+    display: flex;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+    overflow-x: auto;
+}
+
+.tab {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 12px 15px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+}
+
+.tab.active {
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
+.search-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    margin-bottom: 20px;
+}
+
+.search-box i {
+    color: var(--muted);
+}
+
+.search-box input {
+    width: 100%;
+    padding: 13px;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+}
+
+.group-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+    gap: 16px;
+}
+
+.group-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    overflow: hidden;
+}
+
+.group-cover {
+    height: 110px;
+    background: linear-gradient(120deg, #635bff, #1769ff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 38px;
+}
+
+.group-card-content {
+    padding: 16px;
+}
+
+.group-card h3 {
+    font-size: 16px;
+    margin-bottom: 7px;
+}
+
+.group-card p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 12px;
+}
+
+.group-card-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.member-count {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.empty-state {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    text-align: center;
+    padding: 65px 20px;
+}
+
+.empty-state i {
+    font-size: 45px;
+    color: var(--primary);
+    margin-bottom: 18px;
+}
+
+.empty-state h2 {
+    font-size: 19px;
+    margin-bottom: 8px;
+}
+
+.empty-state p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 20px;
+}
+
+.group-page {
+    display: none;
+}
+
+.group-header {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    overflow: hidden;
+    margin-bottom: 18px;
+}
+
+.group-banner {
+    height: 145px;
+    background: linear-gradient(120deg, #635bff, #1769ff);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    font-size: 45px;
+}
+
+.group-info {
+    padding: 18px;
+}
+
+.group-info-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    align-items: flex-start;
+}
+
+.group-info h2 {
+    font-size: 21px;
+    margin-bottom: 7px;
+}
+
+.group-info p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.group-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.composer, .post-card, .chat-box, .members-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 17px;
+    margin-bottom: 16px;
+}
+
+.composer h3, .chat-box h3, .members-box h3 {
+    font-size: 15px;
+    margin-bottom: 13px;
+}
+
+.composer textarea {
+    width: 100%;
+    min-height: 90px;
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    resize: vertical;
+    outline: none;
+    background: var(--bg);
+    color: var(--text);
+}
+
+.composer-tools {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+}
+
+.upload-label {
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.upload-label i {
+    margin-right: 5px;
+}
+
+.upload-label input {
+    display: none;
+}
+
+.post-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 13px;
+}
+
+.avatar {
+    width: 38px;
+    height: 38px;
+    background: #eeedff;
+    color: var(--primary);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    font-weight: 800;
+}
+
+.post-author {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.post-date {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+.post-text {
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    margin-bottom: 12px;
+}
+
+.post-media {
+    width: 100%;
+    max-height: 450px;
+    object-fit: contain;
+    border-radius: 9px;
+    background: #111;
+    margin-bottom: 12px;
+}
+
+.post-actions {
+    display: flex;
+    gap: 20px;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+}
+
+.post-actions button {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.post-actions button:hover,
+.post-actions button.liked {
+    color: var(--primary);
+}
+
+.comments {
+    margin-top: 14px;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    display: none;
+}
+
+.comment-item {
+    background: var(--bg);
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.comment-form {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.comment-form input, .chat-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+    background: var(--bg);
+    color: var(--text);
+}
+
+.comment-form button, .chat-form button {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 0 15px;
+    border-radius: 8px;
+}
+
+.chat-messages {
+    height: 220px;
+    overflow-y: auto;
+    background: var(--bg);
+    border-radius: 9px;
+    padding: 12px;
+    margin-bottom: 12px;
+}
+
+.chat-message {
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+.chat-message strong {
+    color: var(--primary);
+}
+
+.chat-form {
+    display: flex;
+    gap: 8px;
+}
+
+.member-line {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+.member-line:last-child {
+    border: none;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.55);
+    z-index: 300;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+}
+
+.modal-content {
+    width: 100%;
+    max-width: 450px;
+    background: var(--card);
+    border-radius: 14px;
+    padding: 23px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.modal-header h2 {
+    font-size: 19px;
+}
+
+.close-modal {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 23px;
+}
+
+.modal-content label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    margin: 13px 0 7px;
+}
+
+.modal-content input, .modal-content textarea, .modal-content select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+    background: var(--bg);
+    color: var(--text);
+}
+
+.modal-content textarea {
+    min-height: 85px;
+    resize: vertical;
+}
+
+.modal-content .primary-btn {
+    width: 100%;
+    margin-top: 18px;
+}
+
+@media(max-width: 850px) {
+    .page-layout {
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .sidebar {
+        width: 65px;
+        padding: 10px 6px;
+    }
+
+    .sidebar a {
+        justify-content: center;
+        padding: 14px 5px;
+    }
+
+    .sidebar a span {
+        display: none;
+    }
+
+    .sidebar a i {
+        font-size: 19px;
+    }
+}
+
+@media(max-width: 550px) {
+    .topbar {
+        padding: 0 15px;
+    }
+
+    .page-layout {
+        padding: 10px 7px;
+        gap: 8px;
+    }
+
+    .sidebar {
+        width: 52px;
+        min-height: calc(100vh - 85px);
+        top: 75px;
+    }
+
+    .sidebar a {
+        padding: 12px 3px;
+    }
+
+    .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .page-heading h1 {
+        font-size: 21px;
+    }
+
+    .group-info-top {
+        flex-direction: column;
+    }
+
+    .group-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <a href="HomePage.html" class="logo">N<span>etra</span></a>
+
+    <a href="Profile Page.html" class="topbar-profile" title="View Profile" aria-label="View Profile">
+        <img id="groupsProfileAvatar" alt="Profile photo">
+        <span id="groupsProfileInitial">N</span>
+    </a>
+</header>
+
+<div class="page-layout">
+
+    <aside class="sidebar">
+        <a href="HomePage.html"><i class="fa-solid fa-house"></i><span>Home</span></a>
+        <a href="Friendspage.html"><i class="fa-solid fa-user-group"></i><span>Friends</span></a>
+        <a href="Videos.html"><i class="fa-solid fa-circle-play"></i><span>NetraTube</span></a>
+        <a href="Reels.html"><i class="fa-solid fa-film"></i><span>Reels</span></a>
+        <a href="Messagner.html"><i class="fa-solid fa-message"></i><span>Messenger</span></a>
+        <a href="Storepage.html"><i class="fa-solid fa-store"></i><span>Store</span></a>
+        <a href="Group page.html" class="active"><i class="fa-solid fa-people-group"></i><span>Groups</span></a>
+        <a href="Notification.html"><i class="fa-solid fa-bell"></i><span>Notifications</span></a>
+        <a href="Settings.html"><i class="fa-solid fa-gear"></i><span>Settings</span></a>
+    </aside>
+
+    <main class="main-content">
+
+        <section id="mainPage">
+            <div class="page-heading">
+                <div>
+                    <h1>Groups</h1>
+                    <p>Find people who share your interests.</p>
+                </div>
+                <button class="primary-btn" onclick="openCreateModal()">
+                    <i class="fa-solid fa-plus"></i> Create Group
+                </button>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" onclick="changeTab('discover',this)">Discover</button>
+                <button class="tab" onclick="changeTab('joined',this)">My Groups</button>
+                <button class="tab" onclick="changeTab('created',this)">Created by Me</button>
+            </div>
+
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input id="searchInput" type="text" placeholder="Search groups..." oninput="renderGroups()">
+            </div>
+
+            <div id="groupsContainer"></div>
+        </section>
+
+        <section id="groupPage" class="group-page">
+            <button class="secondary-btn" onclick="backToGroups()" style="margin-bottom:15px">
+                <i class="fa-solid fa-arrow-left"></i> Back to Groups
+            </button>
+
+            <div id="groupDetails"></div>
+
+            <div class="composer" id="postComposer">
+                <h3>Share something with the group</h3>
+                <textarea id="postText" placeholder="Write something..."></textarea>
+                <div class="composer-tools">
+                    <label class="upload-label">
+                        <i class="fa-solid fa-image"></i> Photo / Video
+                        <input type="file" id="postFile" accept="image/*,video/*">
+                    </label>
+                    <button class="primary-btn" onclick="createPost()">Post</button>
+                </div>
+                <p id="fileName" style="font-size:11px;color:var(--muted);margin-top:8px"></p>
+            </div>
+
+            <div id="postsContainer"></div>
+
+            <div class="chat-box" id="chatSection">
+                <h3><i class="fa-solid fa-comments"></i> Group Chat</h3>
+                <div class="chat-messages" id="chatMessages"></div>
+                <form class="chat-form" onsubmit="sendMessage(event)">
+                    <input id="chatInput" placeholder="Write a message..." required>
+                    <button type="submit"><i class="fa-solid fa-paper-plane"></i></button>
+                </form>
+            </div>
+
+            <div class="members-box">
+                <h3><i class="fa-solid fa-users"></i> Group Members</h3>
+                <div id="membersContainer"></div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<div class="modal" id="createModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Create a Group</h2>
+            <button class="close-modal" onclick="closeCreateModal()">&times;</button>
+        </div>
+
+        <form onsubmit="createGroup(event)">
+            <label>Group Name</label>
+            <input id="groupName" placeholder="Enter group name" required maxlength="50">
+
+            <label>Description</label>
+            <textarea id="groupDescription" placeholder="What is this group about?" required maxlength="250"></textarea>
+
+            <label>Group Category</label>
+            <select id="groupCategory">
+                <option>General</option>
+                <option>Education</option>
+                <option>Business</option>
+                <option>Technology</option>
+                <option>Entertainment</option>
+                <option>Sports</option>
+                <option>Religion</option>
+                <option>Health and Fitness</option>
+                <option>Other</option>
+            </select>
+
+            <button type="submit" class="primary-btn">Create Group</button>
+        </form>
+    </div>
+</div>
+
+<script>
+"use strict";
+
+const STORAGE_KEY = "netraGroupsV2";
+
+let groups = [];
+
+try {
+    groups = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    if (!Array.isArray(groups)) groups = [];
+} catch (error) {
+    groups = [];
+}
+
+let currentTab = "discover";
+let activeGroupId = null;
+let currentUser = localStorage.getItem("netraDisplayName") || "Netra Member";
+
+/* =================================
+   NETRA GLOBAL DARK MODE
+   Uses the exact key from Settings.html:
+   netra-theme = "dark" or "light"
+================================= */
+
+function loadNetraTheme() {
+    let theme = "light";
+
+    try {
+        theme = localStorage.getItem("netra-theme") || "light";
+    } catch (error) {
+        console.error("Could not read Netra theme:", error);
+    }
+
+    const darkMode = theme === "dark";
+
+    document.documentElement.classList.toggle("dark", darkMode);
+    document.body.classList.toggle("dark", darkMode);
+}
+
+/* Apply the saved theme immediately */
+loadNetraTheme();
+
+/* Listen for changes made by the Settings page in another tab */
+window.addEventListener("storage", function(event) {
+    if (event.key === "netra-theme") {
+        loadNetraTheme();
+    }
+});
+
+/* Check again when returning to this page */
+window.addEventListener("focus", loadNetraTheme);
+window.addEventListener("pageshow", loadNetraTheme);
+
+/* PROFILE AVATAR SYNC */
+function loadGroupsProfileAvatar() {
+    let photo = "";
+    let displayName = currentUser;
+
+    try {
+        const user = JSON.parse(localStorage.getItem("netraUser") || "{}");
+
+        photo = user.profileImage ||
+                user.profilePhoto ||
+                user.photoURL ||
+                user.photoUrl ||
+                user.avatar ||
+                "";
+
+        displayName = user.displayName ||
+                      user.name ||
+                      user.fullName ||
+                      displayName;
+    } catch (error) {
+        console.error("Could not read Netra profile:", error);
+    }
+
+    if (!photo) {
+        const photoKeys = [
+            "netra-profile-photo",
+            "netraProfilePicture",
+            "profilePhoto",
+            "profileImage",
+            "userProfilePhoto",
+            "netraProfileImage",
+            "profilePicture"
+        ];
+
+        for (const key of photoKeys) {
+            const savedPhoto = localStorage.getItem(key);
+
+            if (savedPhoto && savedPhoto.trim()) {
+                photo = savedPhoto;
+                break;
+            }
+        }
+    }
+
+    const image = document.getElementById("groupsProfileAvatar");
+    const initial = document.getElementById("groupsProfileInitial");
+
+    if (!image || !initial) return;
+
+    initial.textContent = (displayName || "N").trim().charAt(0).toUpperCase() || "N";
+
+    if (photo) {
+        image.onload = function() {
+            image.style.display = "block";
+            initial.style.display = "none";
+        };
+
+        image.onerror = function() {
+            image.style.display = "none";
+            initial.style.display = "flex";
+        };
+
+        image.src = photo;
+
+        if (image.complete && image.naturalWidth > 0) {
+            image.style.display = "block";
+            initial.style.display = "none";
+        }
+    } else {
+        image.removeAttribute("src");
+        image.style.display = "none";
+        initial.style.display = "flex";
+    }
+}
+
+loadGroupsProfileAvatar();
+
+window.addEventListener("focus", loadGroupsProfileAvatar);
+window.addEventListener("pageshow", loadGroupsProfileAvatar);
+
+window.addEventListener("storage", function(event) {
+    const profileKeys = [
+        "netraUser",
+        "netra-profile-photo",
+        "netraProfilePicture",
+        "profilePhoto",
+        "profileImage",
+        "userProfilePhoto",
+        "netraProfileImage",
+        "profilePicture"
+    ];
+
+    if (!event.key || profileKeys.includes(event.key)) {
+        loadGroupsProfileAvatar();
+    }
+});
+
+function saveGroups() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(groups));
+    } catch (error) {
+        alert("Unable to save this group data. Your browser storage may be full.");
+    }
+}
+
+function makeId() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#039;"
+    })[char]);
+}
+
+function openCreateModal() {
+    document.getElementById("createModal").style.display = "flex";
+}
+
+function closeCreateModal() {
+    document.getElementById("createModal").style.display = "none";
+}
+
+function changeTab(tab, button) {
+    currentTab = tab;
+    document.querySelectorAll(".tab").forEach(item => item.classList.remove("active"));
+    button.classList.add("active");
+    renderGroups();
+}
+
+function createGroup(event) {
+    event.preventDefault();
+
+    const name = document.getElementById("groupName").value.trim();
+    const description = document.getElementById("groupDescription").value.trim();
+    const category = document.getElementById("groupCategory").value;
+
+    if (!name || !description) return;
+
+    const group = {
+        id: makeId(),
+        name,
+        description,
+        category,
+        creator: currentUser,
+        members: [currentUser],
+        posts: [],
+        messages: [],
+        createdAt: new Date().toLocaleDateString()
+    };
+
+    groups.unshift(group);
+    saveGroups();
+
+    event.target.reset();
+    closeCreateModal();
+    openGroup(group.id);
+}
+
+function renderGroups() {
+    const container = document.getElementById("groupsContainer");
+    const search = document.getElementById("searchInput").value.toLowerCase();
+
+    let filtered = groups.filter(group => {
+        const matchesSearch = group.name.toLowerCase().includes(search) ||
+            group.description.toLowerCase().includes(search) ||
+            group.category.toLowerCase().includes(search);
+
+        if (currentTab === "joined") {
+            return group.members.includes(currentUser) && matchesSearch;
+        }
+
+        if (currentTab === "created") {
+            return group.creator === currentUser && matchesSearch;
+        }
+
+        return matchesSearch;
+    });
+
+    if (currentTab === "joined" || currentTab === "created") {
+        filtered = filtered.filter(group => group.members.includes(currentUser));
+    }
+
+    if (filtered.length === 0) {
+        let message = "No groups have been created yet. Start a community by creating the first group.";
+        let heading = "No groups yet";
+
+        if (currentTab === "joined") {
+            heading = "You haven't joined any groups";
+            message = "Discover a group that interests you or create your own.";
+        }
+
+        if (currentTab === "created") {
+            heading = "You haven't created a group";
+            message = "Create your own group and bring people together.";
+        }
+
+        container.innerHTML = `
+            <div class="empty-state">
+                <i class="fa-solid fa-people-group"></i>
+                <h2>${heading}</h2>
+                <p>${message}</p>
+                <button class="primary-btn" onclick="openCreateModal()">Create a Group</button>
+            </div>`;
+        return;
+    }
+
+    container.innerHTML = `<div class="group-grid">
+        ${filtered.map(group => {
+            const joined = group.members.includes(currentUser);
+
+            return `
+            <div class="group-card">
+                <div class="group-cover"><i class="fa-solid fa-people-group"></i></div>
+                <div class="group-card-content">
+                    <h3>${escapeHTML(group.name)}</h3>
+                    <p>${escapeHTML(group.description)}</p>
+                    <div class="group-card-bottom">
+                        <span class="member-count">
+                            <i class="fa-solid fa-users"></i> ${group.members.length} members
+                        </span>
+                        ${joined
+                            ? `<button class="primary-btn" onclick="openGroup('${group.id}')">Open</button>`
+                            : `<button class="primary-btn" onclick="joinGroup('${group.id}')">Join</button>`
+                        }
+                    </div>
+                </div>
+            </div>`;
+        }).join("")}
+    </div>`;
+}
+
+function joinGroup(id) {
+    const group = groups.find(item => item.id === id);
+    if (!group) return;
+
+    if (!group.members.includes(currentUser)) {
+        group.members.push(currentUser);
+        saveGroups();
+    }
+
+    openGroup(id);
+}
+
+function openGroup(id) {
+    const group = groups.find(item => item.id === id);
+    if (!group) return;
+
+    activeGroupId = id;
+
+    document.getElementById("mainPage").style.display = "none";
+    document.getElementById("groupPage").style.display = "block";
+
+    renderGroupDetails();
+    renderPosts();
+    renderChat();
+    renderMembers();
+
+    window.scrollTo(0,0);
+}
+
+function backToGroups() {
+    activeGroupId = null;
+    document.getElementById("groupPage").style.display = "none";
+    document.getElementById("mainPage").style.display = "block";
+    renderGroups();
+}
+
+function getActiveGroup() {
+    return groups.find(group => group.id === activeGroupId);
+}
+
+function renderGroupDetails() {
+    const group = getActiveGroup();
+    if (!group) return;
+
+    const isMember = group.members.includes(currentUser);
+    const isCreator = group.creator === currentUser;
+
+    document.getElementById("groupDetails").innerHTML = `
+        <div class="group-header">
+            <div class="group-banner"><i class="fa-solid fa-people-group"></i></div>
+            <div class="group-info">
+                <div class="group-info-top">
+                    <div>
+                        <h2>${escapeHTML(group.name)}</h2>
+                        <p>${escapeHTML(group.description)}</p>
+                        <p style="margin-top:8px">
+                            ${escapeHTML(group.category)} · ${group.members.length} members
+                        </p>
+                    </div>
+                    <div class="group-actions">
+                        ${isCreator
+                            ? `<button class="secondary-btn" onclick="deleteGroup('${group.id}')">
+                                <i class="fa-solid fa-trash"></i> Delete Group
+                               </button>`
+                            : isMember
+                                ? `<button class="secondary-btn" onclick="leaveGroup('${group.id}')">Leave Group</button>`
+                                : `<button class="primary-btn" onclick="joinGroup('${group.id}')">Join Group</button>`
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>`;
+
+    document.getElementById("postComposer").style.display = isMember ? "block" : "none";
+    document.getElementById("chatSection").style.display = isMember ? "block" : "none";
+}
+
+function deleteGroup(id) {
+    const group = groups.find(item => item.id === id);
+    if (!group || group.creator !== currentUser) return;
+
+    if (!confirm("Are you sure you want to delete this group? This will remove its posts and messages from this browser.")) return;
+
+    groups = groups.filter(item => item.id !== id);
+    saveGroups();
+    backToGroups();
+}
+
+function leaveGroup(id) {
+    const group = groups.find(item => item.id === id);
+    if (!group || group.creator === currentUser) return;
+
+    if (!confirm("Do you want to leave this group?")) return;
+
+    group.members = group.members.filter(member => member !== currentUser);
+    saveGroups();
+    backToGroups();
+}
+
+document.getElementById("postFile").addEventListener("change", function() {
+    document.getElementById("fileName").textContent =
+        this.files[0] ? this.files[0].name : "";
+});
+
+function createPost() {
+    const group = getActiveGroup();
+    if (!group || !group.members.includes(currentUser)) return;
+
+    const text = document.getElementById("postText").value.trim();
+    const fileInput = document.getElementById("postFile");
+    const file = fileInput.files[0];
+
+    if (!text && !file) {
+        alert("Write something or select a photo/video first.");
+        return;
+    }
+
+    if (file && file.size > 700 * 1024) {
+        alert("This demo supports media files up to 700KB. Larger uploads need Firebase Storage.");
+        return;
+    }
+
+    const finishPost = (mediaData = null, mediaType = null) => {
+        group.posts.unshift({
+            id: makeId(),
+            author: currentUser,
+            text,
+            media: mediaData,
+            mediaType,
+            likes: [],
+            comments: [],
+            date: new Date().toLocaleString()
+        });
+
+        saveGroups();
+        document.getElementById("postText").value = "";
+        fileInput.value = "";
+        document.getElementById("fileName").textContent = "";
+        renderPosts();
+    };
+
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = () => finishPost(reader.result, file.type);
+        reader.readAsDataURL(file);
+    } else {
+        finishPost();
+    }
+}
+
+function renderPosts() {
+    const group = getActiveGroup();
+    const container = document.getElementById("postsContainer");
+    if (!group) return;
+
+    if (group.posts.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <i class="fa-solid fa-pen-to-square"></i>
+                <h2>No posts yet</h2>
+                <p>Be the first to share something with this group.</p>
+            </div>`;
+        return;
+    }
+
+    container.innerHTML = group.posts.map(post => {
+        const liked = post.likes.includes(currentUser);
+
+        let media = "";
+        if (post.media && post.mediaType?.startsWith("image/")) {
+            media = `<img class="post-media" src="${post.media}" alt="Group post image">`;
+        } else if (post.media && post.mediaType?.startsWith("video/")) {
+            media = `<video class="post-media" src="${post.media}" controls></video>`;
+        }
+
+        return `
+        <article class="post-card">
+            <div class="post-top">
+                <div class="avatar">${escapeHTML(post.author.charAt(0).toUpperCase())}</div>
+                <div>
+                    <div class="post-author">${escapeHTML(post.author)}</div>
+                    <div class="post-date">${escapeHTML(post.date)}</div>
+                </div>
+            </div>
+
+            ${post.text ? `<div class="post-text">${escapeHTML(post.text)}</div>` : ""}
+            ${media}
+
+            <div class="post-actions">
+                <button class="${liked ? "liked" : ""}" onclick="toggleLike('${post.id}')">
+                    <i class="fa-${liked ? "solid" : "regular"} fa-heart"></i>
+                    ${post.likes.length} Like${post.likes.length === 1 ? "" : "s"}
+                </button>
+                <button onclick="toggleComments('${post.id}')">
+                    <i class="fa-regular fa-comment"></i>
+                    ${post.comments.length} Comments
+                </button>
+            </div>
+
+            <div class="comments" id="comments-${post.id}">
+                ${post.comments.map(comment => `
+                    <div class="comment-item">
+                        <strong>${escapeHTML(comment.author)}</strong><br>
+                        ${escapeHTML(comment.text)}
+                    </div>
+                `).join("")}
+
+                <form class="comment-form" onsubmit="addComment(event,'${post.id}')">
+                    <input placeholder="Write a comment..." required>
+                    <button type="submit">Send</button>
+                </form>
+            </div>
+        </article>`;
+    }).join("");
+}
+
+function toggleLike(postId) {
+    const group = getActiveGroup();
+    const post = group?.posts.find(item => item.id === postId);
+    if (!post) return;
+
+    if (post.likes.includes(currentUser)) {
+        post.likes = post.likes.filter(name => name !== currentUser);
+    } else {
+        post.likes.push(currentUser);
+    }
+
+    saveGroups();
+    renderPosts();
+}
+
+function toggleComments(postId) {
+    const element = document.getElementById("comments-" + postId);
+    element.style.display = element.style.display === "block" ? "none" : "block";
+}
+
+function addComment(event, postId) {
+    event.preventDefault();
+
+    const group = getActiveGroup();
+    const post = group?.posts.find(item => item.id === postId);
+    const input = event.target.querySelector("input");
+    const text = input.value.trim();
+
+    if (!post || !text) return;
+
+    post.comments.push({
+        author: currentUser,
+        text
+    });
+
+    saveGroups();
+    renderPosts();
+
+    const comments = document.getElementById("comments-" + postId);
+    comments.style.display = "block";
+}
+
+function sendMessage(event) {
+    event.preventDefault();
+
+    const group = getActiveGroup();
+    const input = document.getElementById("chatInput");
+    const message = input.value.trim();
+
+    if (!group || !message || !group.members.includes(currentUser)) return;
+
+    group.messages.push({
+        author: currentUser,
+        text: message,
+        date: new Date().toLocaleTimeString()
+    });
+
+    saveGroups();
+    input.value = "";
+    renderChat();
+}
+
+function renderChat() {
+    const group = getActiveGroup();
+    const container = document.getElementById("chatMessages");
+    if (!group) return;
+
+    if (group.messages.length === 0) {
+        container.innerHTML = `<p style="color:var(--muted);font-size:12px;text-align:center;padding:20px">No messages yet. Start the conversation.</p>`;
+        return;
+    }
+
+    container.innerHTML = group.messages.map(message => `
+        <div class="chat-message">
+            <strong>${escapeHTML(message.author)}</strong>
+            <span style="color:var(--muted);font-size:10px"> · ${escapeHTML(message.date)}</span><br>
+            ${escapeHTML(message.text)}
+        </div>
+    `).join("");
+
+    container.scrollTop = container.scrollHeight;
+}
+
+function renderMembers() {
+    const group = getActiveGroup();
+    const container = document.getElementById("membersContainer");
+    if (!group) return;
+
+    container.innerHTML = group.members.map(member => `
+        <div class="member-line">
+            <i class="fa-solid fa-user-circle" style="color:var(--primary);margin-right:8px"></i>
+            ${escapeHTML(member)}
+            ${member === group.creator ? '<span style="color:var(--muted)"> · Group Creator</span>' : ""}
+        </div>
+    `).join("");
+}
+
+renderGroups();
+</script>
+
+</body>
+</html>

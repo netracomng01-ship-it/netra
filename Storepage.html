@@ -1,0 +1,1131 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Netra Store</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+:root{
+--blue:#1769ff;--primary:#635bff;--bg:#f5f6fb;--card:#fff;
+--text:#182033;--muted:#7b8190;--border:#e6e7ed;--soft:#eef5ff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+body.dark{--bg:#080d18;--card:#111827;--text:#f1f5f9;--muted:#9aa6b8;--border:#273247;--soft:#182235}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+a{text-decoration:none;color:inherit}
+
+header{height:72px;background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 25px;gap:25px;position:sticky;top:0;z-index:50}
+.logo{display:flex;align-items:center;gap:10px;font-size:25px;font-weight:850;min-width:190px}
+.logo-icon{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#3988ff,#0849d5);display:grid;place-items:center;color:white;font-size:25px}
+.logo span{color:var(--blue)}
+.search{display:flex;align-items:center;background:var(--bg);border:1px solid var(--border);border-radius:10px;max-width:550px;flex:1;padding:0 13px}
+.search input{width:100%;padding:13px;border:0;outline:0;background:transparent;color:var(--text)}
+.header-actions{margin-left:auto;display:flex;gap:20px;align-items:center}
+.header-actions button{background:none;border:0;color:var(--text);font-size:19px;position:relative}
+.cart-count{position:absolute;top:-9px;right:-10px;background:#e5484d;color:white;border-radius:20px;font-size:10px;padding:3px 6px}
+
+.layout{display:grid;grid-template-columns:235px minmax(0,1fr);max-width:1600px;margin:auto;min-height:calc(100vh - 72px)}
+.sidebar{background:var(--card);border-right:1px solid var(--border);padding:24px 15px;position:sticky;top:72px;height:calc(100vh - 72px);overflow-y:auto}
+.side-title{font-size:10px;font-weight:800;color:var(--muted);letter-spacing:1.2px;padding:0 12px;margin:5px 0 13px}
+.side-link{display:flex;align-items:center;gap:14px;padding:13px 14px;border-radius:10px;margin:4px 0;color:var(--muted);font-size:14px;font-weight:650;transition:.2s}
+.side-link i{width:21px;text-align:center;font-size:17px}
+.side-link:hover,.side-link.active{background:var(--soft);color:var(--blue)}
+.side-link.active{font-weight:800}
+.side-divider{height:1px;background:var(--border);margin:20px 5px}
+.sidebar-note{background:var(--soft);padding:15px;border-radius:12px;margin:22px 4px;font-size:12px;line-height:1.6;color:var(--muted)}
+.sidebar-note strong{display:block;color:var(--text);margin-bottom:5px}
+
+main{min-width:0;padding:25px 3.5% 70px}
+.breadcrumb{font-size:12px;color:var(--muted);margin-bottom:20px}
+.breadcrumb span{color:var(--blue)}
+.hero{display:grid;grid-template-columns:1.4fr .8fr;gap:18px}
+.hero-main{min-height:300px;padding:35px;border-radius:20px;color:white;background:linear-gradient(115deg,#0a3fa9,#1769ff 65%,#70a9ff);display:flex;align-items:center;position:relative;overflow:hidden}
+.hero-main:after{content:"";position:absolute;width:300px;height:300px;border:50px solid #ffffff22;border-radius:50%;right:-80px;bottom:-150px}
+.hero-copy{max-width:460px;position:relative;z-index:1}
+.eyebrow{display:inline-block;background:#ffffff25;padding:8px 12px;border-radius:30px;font-size:11px;margin-bottom:17px}
+.hero h1{font-size:clamp(30px,4vw,47px);line-height:1.1}
+.hero p{font-size:14px;line-height:1.7;margin:15px 0 22px;color:#e4edff}
+.primary{background:var(--blue);color:white;border:0;border-radius:9px;padding:12px 17px;font-weight:750}
+.hero .primary{background:white;color:#1456d9}
+.hero-side{display:grid;gap:15px}
+.hero-mini{background:var(--card);border:1px solid var(--border);border-radius:17px;padding:20px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hero-mini h3{font-size:19px;margin:8px 0}
+.hero-mini p{font-size:12px;color:var(--muted);margin-bottom:8px}
+.hero-mini i.big{font-size:40px;color:#77a6ff}
+.mini-label{font-size:10px;color:var(--blue);font-weight:800;text-transform:uppercase}
+
+.section{margin-top:32px}
+.section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}
+.section-heading h2{font-size:21px}
+.section-heading p{font-size:12px;color:var(--muted);margin-top:5px}
+.text-link{border:0;background:none;color:var(--blue);font-size:12px;font-weight:750}
+
+.category-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:11px}
+.category-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 5px;text-align:center;color:var(--text)}
+.category-card.selected,.category-card:hover{border-color:var(--blue);background:var(--soft)}
+.category-icon{width:43px;height:43px;border-radius:13px;background:var(--soft);display:grid;place-items:center;margin:0 auto 10px;color:var(--blue);font-size:19px}
+.category-card strong{font-size:11px;display:block}
+
+.service-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:25px}
+.service-item{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--border);padding:15px;border-radius:12px}
+.service-item i{font-size:20px;color:var(--blue)}
+.service-item strong{display:block;font-size:11px}
+.service-item small{font-size:10px;color:var(--muted)}
+
+.sell-banner{margin-top:25px;background:linear-gradient(100deg,#071b43,#153b80);color:white;border-radius:17px;padding:23px;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.sell-banner p{font-size:12px;color:#cfdbf5;margin-top:7px}
+.sell-banner .primary{background:white;color:#1456d9;white-space:nowrap}
+
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:17px}
+.filter-chip{border:1px solid var(--border);border-radius:25px;padding:9px 14px;background:var(--card);color:var(--muted);font-size:11px}
+.filter-chip.active,.filter-chip:hover{color:var(--blue);background:var(--soft);border-color:var(--blue)}
+.sort-select{margin-left:auto;border:1px solid var(--border);border-radius:8px;padding:10px;background:var(--card);color:var(--text);font-size:12px}
+
+.product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.product-card{background:var(--card);border:1px solid var(--border);border-radius:15px;overflow:hidden;min-width:0}
+.product-image{height:175px;background:var(--soft);display:grid;place-items:center;overflow:hidden}
+.product-image img,.product-image video{width:100%;height:100%;object-fit:cover}
+.product-info{padding:13px}
+.product-category,.seller-line{font-size:10px;color:var(--muted)}
+.product-name{font-size:13px;line-height:1.5;margin:7px 0;min-height:38px}
+.product-price{font-size:17px;font-weight:850;margin:9px 0}
+.product-actions{display:flex;gap:7px;margin-top:12px}
+.product-actions button{flex:1;padding:9px 4px;border-radius:8px;font-size:10px}
+.add-cart{background:var(--blue);color:white;border:1px solid var(--blue)}
+.view-product{background:var(--card);color:var(--text);border:1px solid var(--border)}
+.social-actions{display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:11px;margin-top:12px;gap:4px}
+.social-actions button{border:0;background:none;color:var(--muted);font-size:10px}
+.social-actions .liked{color:#e5484d}
+
+.empty-state{grid-column:1/-1;text-align:center;padding:50px 20px;background:var(--card);border:1px solid var(--border);border-radius:15px}
+.empty-state i{font-size:38px;color:var(--muted);margin-bottom:15px}
+.empty-state p{color:var(--muted);font-size:12px;margin:9px 0 17px}
+
+.overlay{display:none;position:fixed;inset:0;z-index:200;background:#030a1999;padding:18px;align-items:center;justify-content:center;overflow:auto}
+.overlay.open{display:flex}
+.modal{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--card);color:var(--text);border-radius:18px;padding:23px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-head h2{font-size:20px}
+.close{width:35px;height:35px;border:0;border-radius:50%;background:var(--bg);color:var(--text)}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:700;margin-bottom:7px}
+.field input,.field textarea,.field select{width:100%;border:1px solid var(--border);border-radius:8px;padding:12px;background:var(--bg);color:var(--text)}
+.field textarea{min-height:90px;resize:vertical}
+.note{font-size:11px;line-height:1.6;color:var(--muted)}
+.full{width:100%}
+
+.cart-item{display:grid;grid-template-columns:55px 1fr auto;gap:12px;align-items:center;border-bottom:1px solid var(--border);padding:12px 0}
+.cart-thumb{width:55px;height:55px;background:var(--soft);border-radius:9px;display:grid;place-items:center;color:var(--blue)}
+.cart-item h4{font-size:12px}
+.cart-item p{font-size:11px;color:var(--muted);margin-top:4px}
+.quantity{display:flex;align-items:center;gap:9px;margin-top:7px}
+.quantity button{width:24px;height:24px;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:5px}
+.remove{border:0;background:none;color:#e5484d;font-size:10px;margin-top:5px}
+.cart-total{border-top:1px solid var(--border);padding-top:15px;margin-top:15px}
+.total-row{display:flex;justify-content:space-between;margin-bottom:12px;font-size:13px}
+.total-row.final{font-size:17px;font-weight:850}
+
+.comment{background:var(--bg);padding:11px;border-radius:9px;font-size:12px;margin:9px 0}
+.comment small{display:block;color:var(--muted);margin-top:5px}
+.comment-form{display:flex;gap:8px;margin-top:14px}
+.comment-form input{flex:1;min-width:0;border:1px solid var(--border);border-radius:8px;padding:11px;background:var(--bg);color:var(--text)}
+
+.toast{position:fixed;bottom:25px;left:50%;transform:translate(-50%,20px);background:#101c2d;color:white;border-radius:9px;padding:13px 18px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:400}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+footer{background:#07111f;color:white;padding:28px;text-align:center;font-size:12px}
+.mobile-nav{display:none}
+
+@media(max-width:1150px){
+.product-grid{grid-template-columns:repeat(3,1fr)}
+.category-grid{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:850px){
+.layout{grid-template-columns:190px minmax(0,1fr)}
+.sidebar{padding:20px 10px}
+.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hero{grid-template-columns:1fr}
+.hero-side{grid-template-columns:1fr 1fr}
+.service-strip{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:600px){
+header{height:auto;min-height:65px;padding:10px 13px;gap:10px;flex-wrap:wrap}
+.logo{min-width:0;font-size:21px}
+.logo-icon{width:36px;height:36px}
+.search{order:3;flex-basis:100%}
+.header-actions{gap:14px}
+.layout{display:block}
+.sidebar{display:none}
+main{padding:18px 13px 90px}
+.hero-main{min-height:265px;padding:24px}
+.hero-side{gap:9px}
+.hero-mini{padding:12px;min-height:130px}
+.hero-mini h3{font-size:15px}
+.hero-mini i.big{font-size:27px}
+.category-grid{grid-template-columns:repeat(4,1fr);gap:7px}
+.category-card{padding:12px 3px}
+.category-icon{width:37px;height:37px;font-size:16px}
+.category-card strong{font-size:9px}
+.service-strip{gap:7px}
+.service-item{padding:10px}
+.service-item i{font-size:17px}
+.service-item strong{font-size:10px}
+.sell-banner{align-items:flex-start;flex-direction:column}
+.sort-select{margin-left:0}
+.product-grid{gap:9px}
+.product-image{height:135px}
+.product-info{padding:9px}
+.product-name{font-size:11px}
+.product-price{font-size:15px}
+.product-actions button{font-size:9px;padding:8px 2px}
+.social-actions button{font-size:9px}
+.mobile-nav{display:flex;position:fixed;z-index:100;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);justify-content:space-around;padding:9px 3px calc(9px + env(safe-area-inset-bottom))}
+.mobile-nav a{display:grid;justify-items:center;gap:4px;color:var(--muted);font-size:9px}
+.mobile-nav a i{font-size:18px}
+.mobile-nav a.active{color:var(--blue)}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <a class="logo" href="HomePage.html"><div class="logo-icon">n</div>netra</a>
+ <form class="search" id="searchForm">
+  <i class="fa-solid fa-search"></i>
+  <input id="searchInput" placeholder="Search products and sellers...">
+  <button class="text-link">Search</button>
+ </form>
+ <div class="header-actions">
+  <button onclick="openSell()" title="Sell"><i class="fa-solid fa-plus"></i></button>
+  <button onclick="openCart()" title="Cart"><i class="fa-solid fa-bag-shopping"></i><span class="cart-count" id="cartCount">0</span></button>
+  <button onclick="openSettings()" title="Settings"><i class="fa-solid fa-gear"></i></button>
+ </div>
+</header>
+
+<div class="layout">
+
+ <aside class="sidebar">
+  <div class="side-title">MAIN MENU</div>
+  <a class="side-link" href="HomePage.html"><i class="fa-solid fa-house"></i> Home</a>
+  <a class="side-link" href="Friendspage.html"><i class="fa-solid fa-user-group"></i> Friends</a>
+  <a class="side-link" href="Group page.html"><i class="fa-solid fa-people-group"></i> Groups</a>
+  <a class="side-link" href="Newspage.html"><i class="fa-solid fa-newspaper"></i> Newspage</a>
+  <a class="side-link" href="Videos.html"><i class="fa-solid fa-circle-play"></i> NetraTube</a>
+  <a class="side-link" href="Reels.html"><i class="fa-solid fa-film"></i> Reels</a>
+  <a class="side-link" href="Messagner.html"><i class="fa-solid fa-message"></i> Messenger</a>
+  <a class="side-link active" href="Storepage.html"><i class="fa-solid fa-store"></i> Store</a>
+
+  <div class="side-divider"></div>
+  <div class="side-title">PREFERENCES</div>
+  <a class="side-link" href="Notification.html"><i class="fa-solid fa-bell"></i> Notifications</a>
+  <a class="side-link" href="Settings.html"><i class="fa-solid fa-gear"></i> Settings</a>
+  <div class="sidebar-note"><strong>Netra Store</strong>Discover products, support sellers and share what you love.</div>
+ </aside>
+
+ <main>
+  <div class="breadcrumb">Home / <span>Store</span></div>
+
+  <section class="hero">
+   <div class="hero-main">
+    <div class="hero-copy">
+     <span class="eyebrow"><i class="fa-solid fa-sparkles"></i> NETRA STORE</span>
+     <h1>Discover more.<br>Buy and sell smarter.</h1>
+     <p>Explore products from independent sellers, discover great finds and connect through Netra.</p>
+     <button class="primary" onclick="scrollProducts()">Explore products <i class="fa-solid fa-arrow-right"></i></button>
+    </div>
+   </div>
+
+   <div class="hero-side">
+    <div class="hero-mini">
+     <div>
+      <span class="mini-label">For sellers</span>
+      <h3>Start selling</h3>
+      <p>Showcase your products.</p>
+      <button class="text-link" onclick="openSell()">List a product →</button>
+     </div>
+     <i class="fa-solid fa-store big"></i>
+    </div>
+
+    <div class="hero-mini">
+     <div>
+      <span class="mini-label">For buyers</span>
+      <h3>Find your next buy</h3>
+      <p>Explore Store listings.</p>
+      <button class="text-link" onclick="scrollProducts()">Explore →</button>
+     </div>
+     <i class="fa-solid fa-bag-shopping big"></i>
+    </div>
+   </div>
+  </section>
+
+  <section class="section" id="categories">
+   <div class="section-heading">
+    <div>
+     <h2>Shop by category</h2>
+     <p>Explore products that match your needs.</p>
+    </div>
+    <button class="text-link" onclick="filterCategory('All')">View all →</button>
+   </div>
+
+   <div class="category-grid">
+    <button class="category-card selected" data-category="All" onclick="filterCategory('All')"><div class="category-icon"><i class="fa-solid fa-border-all"></i></div><strong>All products</strong></button>
+    <button class="category-card" data-category="Electronics" onclick="filterCategory('Electronics')"><div class="category-icon"><i class="fa-solid fa-laptop"></i></div><strong>Electronics</strong></button>
+    <button class="category-card" data-category="Fashion" onclick="filterCategory('Fashion')"><div class="category-icon"><i class="fa-solid fa-shirt"></i></div><strong>Fashion</strong></button>
+    <button class="category-card" data-category="Phones" onclick="filterCategory('Phones')"><div class="category-icon"><i class="fa-solid fa-mobile-screen"></i></div><strong>Phones</strong></button>
+    <button class="category-card" data-category="Home" onclick="filterCategory('Home')"><div class="category-icon"><i class="fa-solid fa-couch"></i></div><strong>Home</strong></button>
+    <button class="category-card" data-category="Beauty" onclick="filterCategory('Beauty')"><div class="category-icon"><i class="fa-solid fa-spa"></i></div><strong>Beauty</strong></button>
+    <button class="category-card" data-category="Accessories" onclick="filterCategory('Accessories')"><div class="category-icon"><i class="fa-solid fa-bag-shopping"></i></div><strong>Accessories</strong></button>
+    <button class="category-card" data-category="Sports" onclick="filterCategory('Sports')"><div class="category-icon"><i class="fa-solid fa-dumbbell"></i></div><strong>Sports</strong></button>
+   </div>
+  </section>
+
+  <section class="service-strip">
+   <div class="service-item"><i class="fa-solid fa-store"></i><div><strong>Sell on Netra</strong><small>Publish your listings</small></div></div>
+   <div class="service-item"><i class="fa-solid fa-heart"></i><div><strong>Save favourites</strong><small>Keep products you like</small></div></div>
+   <div class="service-item"><i class="fa-solid fa-comments"></i><div><strong>Join conversations</strong><small>Comment on listings</small></div></div>
+   <div class="service-item"><i class="fa-solid fa-bag-shopping"></i><div><strong>Shopping cart</strong><small>Keep your selections</small></div></div>
+  </section>
+
+  <section class="sell-banner">
+   <div>
+    <h2><i class="fa-solid fa-store"></i> Have something to sell?</h2>
+    <p>Upload your product and publish your listing on Netra.</p>
+   </div>
+   <button class="primary" onclick="openSell()">Start selling <i class="fa-solid fa-arrow-right"></i></button>
+  </section>
+
+  <section class="section" id="products">
+   <div class="section-heading">
+    <div>
+     <h2 id="productsHeading">Store listings</h2>
+     <p id="productSubtitle">Products listed on Netra will appear here.</p>
+    </div>
+    <button class="text-link" onclick="showMyListings()">My listings</button>
+   </div>
+
+   <div class="toolbar">
+    <button class="filter-chip active" data-filter="All" onclick="filterCategory('All')">All products</button>
+    <button class="filter-chip" data-filter="Electronics" onclick="filterCategory('Electronics')">Electronics</button>
+    <button class="filter-chip" data-filter="Fashion" onclick="filterCategory('Fashion')">Fashion</button>
+    <button class="filter-chip" data-filter="Phones" onclick="filterCategory('Phones')">Phones</button>
+    <select class="sort-select" id="sortSelect" onchange="renderProducts()">
+     <option value="newest">Newest</option>
+     <option value="price-low">Price: Low to high</option>
+     <option value="price-high">Price: High to low</option>
+    </select>
+   </div>
+
+   <div class="product-grid" id="productGrid"></div>
+  </section>
+ </main>
+</div>
+
+<nav class="mobile-nav">
+ <a href="HomePage.html"><i class="fa-solid fa-house"></i>Home</a>
+ <a href="Friendspage.html"><i class="fa-solid fa-user-group"></i>Friends</a>
+ <a href="Group page.html"><i class="fa-solid fa-people-group"></i>Groups</a>
+ <a class="active" href="Storepage.html"><i class="fa-solid fa-store"></i>Store</a>
+ <a href="Settings.html"><i class="fa-solid fa-gear"></i>Settings</a>
+</nav>
+
+<!-- CREATE LISTING MODAL -->
+<div class="overlay" id="sellOverlay" onclick="overlayClick(event,'sellOverlay')">
+ <div class="modal">
+  <div class="modal-head">
+   <div>
+    <h2>Create a listing</h2>
+    <p class="note">Add the details of the product you want to sell.</p>
+   </div>
+   <button class="close" onclick="closeModal('sellOverlay')"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+
+  <form id="sellForm">
+   <div class="field"><label>Seller or business name</label><input id="sellerName" required maxlength="60" placeholder="Your name or business name"></div>
+   <div class="field"><label>Product name</label><input id="productName" required maxlength="90" placeholder="What are you selling?"></div>
+   <div class="field"><label>Price (₦)</label><input id="productPrice" type="number" min="1" required placeholder="Enter price"></div>
+   <div class="field">
+    <label>Category</label>
+    <select id="productCategory" required>
+     <option value="">Choose category</option>
+     <option>Electronics</option><option>Fashion</option><option>Phones</option>
+     <option>Home</option><option>Beauty</option><option>Accessories</option>
+     <option>Sports</option><option>Food</option><option>Other</option>
+    </select>
+   </div>
+   <div class="field"><label>Location</label><input id="productLocation" placeholder="e.g. Ikeja, Lagos"></div>
+   <div class="field"><label>Description</label><textarea id="productDescription" required maxlength="1000" placeholder="Describe your product"></textarea></div>
+   <div class="field">
+    <label>Product photo or video</label>
+    <input id="productMedia" type="file" accept="image/*,video/*" required>
+    <small class="note">Maximum 700 KB in this browser demo. Firebase Storage is needed for larger files.</small>
+   </div>
+   <button class="primary full">Publish listing</button>
+   <p class="note" style="margin-top:10px">You can remove your listing at any time from My listings. Listings are currently saved only in this browser.</p>
+  </form>
+ </div>
+</div>
+
+<!-- COMMENTS MODAL -->
+<div class="overlay" id="commentsOverlay" onclick="overlayClick(event,'commentsOverlay')">
+ <div class="modal">
+  <div class="modal-head">
+   <h2>Comments</h2>
+   <button class="close" onclick="closeModal('commentsOverlay')"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div id="commentList"></div>
+  <form class="comment-form" id="commentForm">
+   <input id="commentInput" required maxlength="500" placeholder="Write a comment...">
+   <button class="primary">Post</button>
+  </form>
+ </div>
+</div>
+
+<!-- CART MODAL -->
+<div class="overlay" id="cartOverlay" onclick="overlayClick(event,'cartOverlay')">
+ <div class="modal">
+  <div class="modal-head">
+   <h2>Your shopping cart</h2>
+   <button class="close" onclick="closeModal('cartOverlay')"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div id="cartList"></div>
+  <div class="cart-total" id="cartTotal"></div>
+  <p class="note">Checkout and payments are not connected yet.</p>
+ </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="overlay" id="settingsOverlay" onclick="overlayClick(event,'settingsOverlay')">
+ <div class="modal">
+  <div class="modal-head">
+   <h2><i class="fa-solid fa-gear"></i> Store settings</h2>
+   <button class="close" onclick="closeModal('settingsOverlay')"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="field">
+   <label><input type="checkbox" id="darkToggle" onchange="setTheme(this.checked)"> Enable dark mode</label>
+  </div>
+  <div class="field">
+   <label>Store information</label>
+   <p class="note">Manage your marketplace appearance here. Account settings and seller verification will be connected when Firebase is added.</p>
+  </div>
+  <button class="primary full" onclick="location.href='Settings.html'">Open main Netra settings</button>
+ </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<footer>© <span id="year"></span> Netra Store. Connect. Discover. Shop smarter.</footer>
+
+<script>
+"use strict";
+
+const $=id=>document.getElementById(id);
+
+const money=n=>new Intl.NumberFormat("en-NG",{
+ style:"currency",
+ currency:"NGN",
+ maximumFractionDigits:0
+}).format(n);
+
+const read=(key,fallback)=>{
+ try{return JSON.parse(localStorage.getItem(key))??fallback}
+ catch{return fallback}
+};
+
+const LIST_KEY="netraMarketplaceListingsV1";
+const CART_KEY="netraMarketplaceCartV1";
+
+/* CLEAR OLD STORE POSTS ONCE.
+   This removes listings already saved by the previous version.
+   New listings published after this update will remain saved. */
+const STORE_CLEANUP_KEY="netraStoreExistingPostsClearedV1";
+
+if(localStorage.getItem(STORE_CLEANUP_KEY)!=="done"){
+ localStorage.removeItem(LIST_KEY);
+ localStorage.setItem(STORE_CLEANUP_KEY,"done");
+}
+
+let listings=read(LIST_KEY,[]);
+let cart=read(CART_KEY,[]);
+let category="All";
+let searchText="";
+let mineOnly=false;
+let commentId=null;
+
+const currentName=()=>localStorage.getItem("netraDisplayName")||"Netra Member";
+
+const OWNER_KEY="netraStoreOwnerId";
+
+function getOwnerId(){
+ let id=localStorage.getItem(OWNER_KEY);
+
+ if(!id){
+  id=(window.crypto&&crypto.randomUUID)
+   ?crypto.randomUUID()
+   :"owner-"+Date.now()+"-"+Math.random().toString(36).slice(2);
+
+  localStorage.setItem(OWNER_KEY,id);
+ }
+
+ return id;
+}
+
+const currentOwnerId=getOwnerId();
+
+function isMyListing(p){
+ return p.ownerId
+  ?p.ownerId===currentOwnerId
+  :p.seller===currentName();
+}
+
+const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;",
+ "<":"&lt;",
+ ">":"&gt;",
+ '"':"&quot;",
+ "'":"&#39;"
+}[c]));
+
+function saveListings(){
+ localStorage.setItem(LIST_KEY,JSON.stringify(listings));
+}
+
+function saveCart(){
+ localStorage.setItem(CART_KEY,JSON.stringify(cart));
+ updateCartCount();
+}
+
+function toast(s){
+ $("toast").textContent=s;
+ $("toast").classList.add("show");
+
+ clearTimeout(window.toastTimer);
+
+ window.toastTimer=setTimeout(
+  ()=>$("toast").classList.remove("show"),
+  2600
+ );
+}
+
+function openModal(id){
+ $(id).classList.add("open");
+ document.body.style.overflow="hidden";
+}
+
+function closeModal(id){
+ $(id).classList.remove("open");
+
+ if(!document.querySelector(".overlay.open")){
+  document.body.style.overflow="";
+ }
+}
+
+function overlayClick(e,id){
+ if(e.target===$(id))closeModal(id);
+}
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"){
+  document.querySelectorAll(".overlay.open").forEach(x=>closeModal(x.id));
+ }
+});
+
+function openSell(){
+ $("sellForm").reset();
+
+ $("sellerName").value=
+  currentName()==="Netra Member"?"":currentName();
+
+ openModal("sellOverlay");
+}
+
+function getProduct(id){
+ return listings.find(p=>p.id===Number(id));
+}
+
+/* PUBLISH PRODUCT */
+
+$("sellForm").addEventListener("submit",e=>{
+ e.preventDefault();
+
+ const file=$("productMedia").files[0];
+
+ if(!file)return;
+
+ if(file.size>700*1024){
+  toast("Please use a file smaller than 700 KB.");
+  return;
+ }
+
+ const reader=new FileReader();
+
+ reader.onload=()=>{
+  const p={
+   id:Date.now(),
+   seller:$("sellerName").value.trim(),
+   name:$("productName").value.trim(),
+   price:Number($("productPrice").value),
+   category:$("productCategory").value,
+   location:$("productLocation").value.trim(),
+   description:$("productDescription").value.trim(),
+   ownerId:currentOwnerId,
+   media:reader.result,
+   mediaType:file.type.startsWith("video/")?"video":"image",
+   likes:[],
+   comments:[],
+   createdAt:Date.now()
+  };
+
+  listings.unshift(p);
+
+  try{
+   saveListings();
+  }catch(err){
+   listings.shift();
+   toast("Browser storage is full. Try a smaller file.");
+   return;
+  }
+
+  closeModal("sellOverlay");
+
+  category="All";
+  searchText="";
+  mineOnly=false;
+
+  $("searchInput").value="";
+
+  renderProducts();
+
+  toast("Your listing has been published on this device.");
+
+  scrollProducts();
+ };
+
+ reader.onerror=()=>toast("Could not read this file.");
+
+ reader.readAsDataURL(file);
+});
+
+/* FILTERS AND SEARCH */
+
+function filterCategory(c){
+ category=c;
+ mineOnly=false;
+ renderProducts();
+ scrollProducts();
+}
+
+function showMyListings(){
+ mineOnly=true;
+ category="All";
+ searchText="";
+ $("searchInput").value="";
+ renderProducts();
+ scrollProducts();
+}
+
+function scrollProducts(){
+ $("products").scrollIntoView({behavior:"smooth"});
+}
+
+$("searchForm").addEventListener("submit",e=>{
+ e.preventDefault();
+
+ searchText=$("searchInput").value.trim().toLowerCase();
+ mineOnly=false;
+
+ renderProducts();
+ scrollProducts();
+});
+
+$("searchInput").addEventListener("input",e=>{
+ searchText=e.target.value.trim().toLowerCase();
+ mineOnly=false;
+ renderProducts();
+});
+
+function clearSearch(){
+ searchText="";
+ $("searchInput").value="";
+ mineOnly=false;
+ category="All";
+ renderProducts();
+}
+
+/* RENDER PRODUCTS AND EMPTY STATE */
+
+function renderProducts(){
+
+ let list=listings.filter(p=>
+  (category==="All"||p.category===category)&&
+  (!searchText||[
+   p.name,
+   p.category,
+   p.description,
+   p.seller,
+   p.location
+  ].join(" ").toLowerCase().includes(searchText))&&
+  (!mineOnly||isMyListing(p))
+ );
+
+ const sort=$("sortSelect").value;
+
+ if(sort==="price-low"){
+  list.sort((a,b)=>a.price-b.price);
+ }
+
+ if(sort==="price-high"){
+  list.sort((a,b)=>b.price-a.price);
+ }
+
+ if(sort==="newest"){
+  list.sort((a,b)=>b.createdAt-a.createdAt);
+ }
+
+ $("productsHeading").textContent=
+  mineOnly?"My listings":
+  searchText?"Search results":
+  "Marketplace listings";
+
+ $("productSubtitle").textContent=list.length
+  ?`${list.length} listing(s) available`
+  :"Products published on Netra will appear here.";
+
+ document.querySelectorAll("[data-category]").forEach(b=>{
+  b.classList.toggle("selected",b.dataset.category===category);
+ });
+
+ document.querySelectorAll("[data-filter]").forEach(b=>{
+  b.classList.toggle("active",b.dataset.filter===category);
+ });
+
+ $("productGrid").innerHTML=list.length
+  ?list.map(p=>{
+
+   const liked=(p.likes||[]).includes(currentName());
+   const own=isMyListing(p);
+
+   const media=p.mediaType==="video"
+    ?`<video src="${p.media}" controls></video>`
+    :`<img src="${p.media}" alt="${escapeHTML(p.name)}">`;
+
+   return `
+    <article class="product-card">
+
+     <div class="product-image">
+      ${media}
+     </div>
+
+     <div class="product-info">
+
+      <div class="product-category">
+       ${escapeHTML(p.category)}
+       ${p.location?" · "+escapeHTML(p.location):""}
+      </div>
+
+      <h3 class="product-name">
+       ${escapeHTML(p.name)}
+      </h3>
+
+      <div class="product-price">
+       ${money(p.price)}
+      </div>
+
+      <div class="seller-line">
+       Seller: ${escapeHTML(p.seller)}
+      </div>
+
+      <p class="seller-line">
+       ${escapeHTML(p.description)}
+      </p>
+
+      <div class="product-actions">
+
+       <button class="add-cart" onclick="addToCart(${p.id})">
+        <i class="fa-solid fa-cart-plus"></i>
+        Add to cart
+       </button>
+
+       <button class="view-product" onclick="contactSeller(${p.id})">
+        Contact seller
+       </button>
+
+      </div>
+
+      <div class="social-actions">
+
+       <button class="${liked?"liked":""}" onclick="toggleLike(${p.id})">
+        <i class="fa-${liked?"solid":"regular"} fa-heart"></i>
+        ${p.likes?.length||0} Like
+       </button>
+
+       <button onclick="openComments(${p.id})">
+        <i class="fa-regular fa-comment"></i>
+        ${(p.comments||[]).length} Comment
+       </button>
+
+       <button onclick="shareListing(${p.id})">
+        <i class="fa-solid fa-share"></i>
+        Share
+       </button>
+
+      </div>
+
+      ${own?`
+       <button class="text-link"
+        style="color:#e5484d;margin-top:10px"
+        onclick="deleteListing(${p.id})">
+        <i class="fa-solid fa-trash"></i>
+        Delete listing
+       </button>
+      `:""}
+
+     </div>
+    </article>
+   `;
+
+  }).join("")
+
+  :`
+   <div class="empty-state">
+
+    <i class="fa-solid fa-store"></i>
+
+    <h3>
+     ${
+      searchText
+       ?"No matching products"
+       :mineOnly
+        ?"You have no listings yet"
+        :"No products listed yet"
+     }
+    </h3>
+
+    <p>
+     ${
+      searchText
+       ?"Try another search term or clear your search."
+       :mineOnly
+        ?"Products you publish will appear here."
+        :"There are currently no products for sale. Products will appear here only after someone publishes a listing."
+     }
+    </p>
+
+    ${
+     searchText
+      ?`<button class="primary" onclick="clearSearch()">Clear search</button>`
+      :`<button class="primary" onclick="openSell()">Create a listing</button>`
+    }
+
+   </div>
+  `;
+}
+
+/* LIKE PRODUCT */
+
+function toggleLike(id){
+ const p=getProduct(id);
+
+ if(!p)return;
+
+ p.likes=p.likes||[];
+
+ const n=currentName();
+
+ p.likes=p.likes.includes(n)
+  ?p.likes.filter(x=>x!==n)
+  :[...p.likes,n];
+
+ saveListings();
+ renderProducts();
+}
+
+/* COMMENTS */
+
+function openComments(id){
+ commentId=id;
+
+ const p=getProduct(id);
+
+ if(!p)return;
+
+ $("commentInput").value="";
+
+ $("commentList").innerHTML=(p.comments||[]).length
+  ?p.comments.map(c=>`
+    <div class="comment">
+     <strong>${escapeHTML(c.name)}</strong>
+     <p>${escapeHTML(c.text)}</p>
+     <small>${new Date(c.createdAt).toLocaleString()}</small>
+    </div>
+   `).join("")
+  :`<p class="note">No comments yet. Start the conversation.</p>`;
+
+ openModal("commentsOverlay");
+}
+
+$("commentForm").addEventListener("submit",e=>{
+ e.preventDefault();
+
+ const p=getProduct(commentId);
+ const text=$("commentInput").value.trim();
+
+ if(!p||!text)return;
+
+ p.comments=p.comments||[];
+
+ p.comments.push({
+  name:currentName(),
+  text,
+  createdAt:Date.now()
+ });
+
+ saveListings();
+
+ openComments(commentId);
+ renderProducts();
+});
+
+/* SHARE PRODUCT */
+
+async function shareListing(id){
+ const p=getProduct(id);
+
+ if(!p)return;
+
+ const text=`${p.name} — ${money(p.price)} on Netra Marketplace`;
+
+ try{
+  if(navigator.share){
+   await navigator.share({title:p.name,text});
+  }else if(navigator.clipboard){
+   await navigator.clipboard.writeText(text);
+   toast("Product details copied.");
+  }else{
+   toast(text);
+  }
+ }catch(e){
+  if(e.name!=="AbortError"){
+   toast("Sharing is unavailable.");
+  }
+ }
+}
+
+/* CONTACT SELLER */
+
+function contactSeller(id){
+ const p=getProduct(id);
+
+ if(p){
+  toast("Direct seller messaging will work when Netra accounts and Messenger are connected.");
+ }
+}
+
+/* DELETE YOUR OWN PRODUCT */
+
+function deleteListing(id){
+
+ const p=getProduct(id);
+
+ if(!p||!isMyListing(p)){
+  return toast("You can only remove products you listed.");
+ }
+
+ if(!confirm(`Remove "${p.name}" from Netra Store? This action cannot be undone.`)){
+  return;
+ }
+
+ listings=listings.filter(x=>x.id!==id);
+
+ cart=cart.filter(x=>x.id!==id);
+
+ saveListings();
+ saveCart();
+
+ renderProducts();
+
+ toast("Your product has been removed from the Store.");
+}
+
+/* SHOPPING CART */
+
+function addToCart(id){
+
+ const p=getProduct(id);
+
+ if(!p)return;
+
+ const item=cart.find(x=>x.id===id);
+
+ if(item){
+  item.quantity++;
+ }else{
+  cart.push({id,quantity:1});
+ }
+
+ saveCart();
+
+ toast("Added to cart.");
+}
+
+function updateCartCount(){
+ $("cartCount").textContent=
+  cart.reduce((s,x)=>s+x.quantity,0);
+}
+
+function openCart(){
+ renderCart();
+ openModal("cartOverlay");
+}
+
+function renderCart(){
+
+ const valid=cart.filter(x=>getProduct(x.id));
+
+ $("cartList").innerHTML=valid.length
+  ?valid.map(x=>{
+
+   const p=getProduct(x.id);
+
+   return `
+    <div class="cart-item">
+
+     <div class="cart-thumb">
+      <i class="fa-solid fa-bag-shopping"></i>
+     </div>
+
+     <div>
+
+      <h4>${escapeHTML(p.name)}</h4>
+
+      <p>${money(p.price)} each</p>
+
+      <div class="quantity">
+
+       <button onclick="changeQty(${p.id},-1)">−</button>
+
+       ${x.quantity}
+
+       <button onclick="changeQty(${p.id},1)">+</button>
+
+      </div>
+
+      <button class="remove" onclick="removeCart(${p.id})">
+       Remove
+      </button>
+
+     </div>
+
+     <strong>${money(p.price*x.quantity)}</strong>
+
+    </div>
+   `;
+
+  }).join("")
+
+  :`
+   <div class="empty-state">
+    <i class="fa-solid fa-bag-shopping"></i>
+    <h3>Your cart is empty</h3>
+    <p>Add products to see them here.</p>
+   </div>
+  `;
+
+ const total=valid.reduce(
+  (s,x)=>s+getProduct(x.id).price*x.quantity,
+  0
+ );
+
+ $("cartTotal").innerHTML=valid.length
+  ?`
+   <div class="total-row">
+    <span>Subtotal</span>
+    <strong>${money(total)}</strong>
+   </div>
+
+   <div class="total-row final">
+    <span>Total</span>
+    <strong>${money(total)}</strong>
+   </div>
+
+   <button class="primary full"
+    onclick="toast('Checkout is not connected yet. No payment has been taken.')">
+    Continue to checkout
+   </button>
+  `
+  :"";
+}
+
+function changeQty(id,n){
+
+ const x=cart.find(i=>i.id===id);
+
+ if(!x)return;
+
+ x.quantity+=n;
+
+ if(x.quantity<=0){
+  cart=cart.filter(i=>i.id!==id);
+ }
+
+ saveCart();
+ renderCart();
+}
+
+function removeCart(id){
+ cart=cart.filter(x=>x.id!==id);
+ saveCart();
+ renderCart();
+}
+
+/* SETTINGS AND DARK MODE */
+
+function openSettings(){
+ $("darkToggle").checked=document.body.classList.contains("dark");
+ openModal("settingsOverlay");
+}
+
+function setTheme(dark){
+
+ document.body.classList.toggle("dark",dark);
+
+ localStorage.setItem(
+  "netraSettings",
+  JSON.stringify({theme:dark?"dark":"light"})
+ );
+}
+
+function loadTheme(){
+
+ const s=read("netraSettings",{});
+
+ const dark=
+  s.theme==="dark"||
+  localStorage.getItem("netra-theme")==="dark";
+
+ document.body.classList.toggle("dark",dark);
+
+ $("darkToggle").checked=dark;
+}
+
+/* INITIALIZE STORE */
+
+function initialize(){
+
+ $("year").textContent=new Date().getFullYear();
+
+ loadTheme();
+
+ updateCartCount();
+
+ renderProducts();
+}
+
+initialize();
+
+</script>
+</body>
+</html>

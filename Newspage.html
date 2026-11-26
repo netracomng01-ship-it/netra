@@ -1,0 +1,1060 @@
+
+
+   
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1769ff">
+<title>Netra News | Discover What's Happening</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+:root{
+ --primary:#1769ff;
+ --primary-dark:#0d47c9;
+ --bg:#f4f7fb;
+ --card:#ffffff;
+ --text:#172033;
+ --muted:#758198;
+ --border:#e7ebf2;
+ --soft:#edf4ff;
+ --shadow:0 5px 22px rgba(20,40,80,.06);
+}
+body.dark{
+ --bg:#101521;
+ --card:#192232;
+ --text:#edf2fc;
+ --muted:#a0aec0;
+ --border:#303b4e;
+ --soft:#202f48;
+ --shadow:0 5px 22px rgba(0,0,0,.2);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--text);transition:.2s}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+a{text-decoration:none;color:inherit}
+.topbar{
+ height:70px;background:var(--card);border-bottom:1px solid var(--border);
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 4%;position:sticky;top:0;z-index:100;
+}
+.brand{display:flex;align-items:center;gap:10px;font-size:25px;font-weight:800;color:var(--primary)}
+.brand-icon{
+ width:38px;height:38px;background:linear-gradient(135deg,#1769ff,#635bff);
+ border-radius:12px;color:white;display:grid;place-items:center;font-size:23px;
+}
+.top-actions{display:flex;align-items:center;gap:12px}
+.icon-btn{
+ width:42px;height:42px;border:0;border-radius:50%;
+ background:var(--soft);color:var(--text);position:relative;
+}
+.icon-btn:hover{background:var(--primary);color:white}
+.notification-dot{
+ position:absolute;top:4px;right:4px;width:9px;height:9px;
+ background:#f04452;border:2px solid var(--card);border-radius:50%;
+}
+.avatar{
+ width:38px;height:38px;border-radius:50%;
+ background:linear-gradient(135deg,#1769ff,#8b5cf6);
+ color:white;display:grid;place-items:center;font-weight:800;
+ overflow:hidden;flex-shrink:0;
+}
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.page{
+ max-width:1400px;margin:auto;padding:25px 4%;
+ display:grid;grid-template-columns:230px minmax(0,1fr) 270px;gap:25px;
+}
+.sidebar,.rightbar{position:sticky;top:95px;height:fit-content}
+.side-card,.right-card,.feed-card,.composer{
+ background:var(--card);border:1px solid var(--border);
+ border-radius:16px;box-shadow:var(--shadow);
+}
+.side-card{padding:15px}
+.side-link{
+ display:flex;align-items:center;gap:13px;padding:13px;
+ border-radius:10px;margin-bottom:5px;font-size:14px;
+ font-weight:600;color:var(--muted);
+}
+.side-link i{width:20px;text-align:center;font-size:17px}
+.side-link:hover,.side-link.active{background:var(--soft);color:var(--primary)}
+.side-title{
+ color:var(--muted);font-size:11px;font-weight:800;
+ letter-spacing:1px;margin:20px 12px 10px;
+}
+.main{min-width:0}
+.heading{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:12px;margin-bottom:20px;
+}
+.heading h1{font-size:27px;font-weight:800}
+.heading p{font-size:13px;color:var(--muted);margin-top:5px}
+.publish-btn{
+ border:0;background:var(--primary);color:white;padding:12px 17px;
+ border-radius:10px;font-weight:700;white-space:nowrap;
+}
+.publish-btn:hover{background:var(--primary-dark)}
+.search-wrap{position:relative;margin-bottom:17px}
+.search-wrap i{
+ position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--muted);
+}
+.search-wrap input{
+ width:100%;height:48px;border:1px solid var(--border);
+ border-radius:12px;background:var(--card);color:var(--text);
+ padding:0 15px 0 45px;outline:none;
+}
+.search-wrap input:focus{border-color:var(--primary)}
+.categories{
+ display:flex;gap:9px;overflow-x:auto;padding-bottom:12px;
+ margin-bottom:12px;scrollbar-width:thin;
+}
+.category{
+ border:1px solid var(--border);background:var(--card);color:var(--muted);
+ padding:9px 16px;border-radius:30px;white-space:nowrap;
+ font-size:12px;font-weight:700;
+}
+.category.active,.category:hover{
+ background:var(--primary);color:white;border-color:var(--primary);
+}
+.composer{padding:16px;margin-bottom:20px}
+.composer-top{display:flex;align-items:center;gap:12px}
+.composer-input{
+ flex:1;background:var(--bg);color:var(--muted);
+ padding:13px 15px;border-radius:30px;font-size:13px;cursor:pointer;
+}
+.composer-actions{
+ display:flex;justify-content:space-around;gap:8px;
+ border-top:1px solid var(--border);margin-top:15px;padding-top:12px;
+}
+.composer-actions button{
+ border:0;background:none;color:var(--muted);
+ font-size:12px;font-weight:700;padding:7px;
+}
+.composer-actions button:hover{color:var(--primary)}
+.feed-card{margin-bottom:20px;overflow:hidden}
+.story-head{display:flex;justify-content:space-between;align-items:center;padding:17px 18px}
+.author{display:flex;align-items:center;gap:11px}
+.author-avatar{
+ width:43px;height:43px;border-radius:50%;background:var(--soft);
+ color:var(--primary);display:grid;place-items:center;
+ font-weight:800;overflow:hidden;
+}
+.author-avatar img{width:100%;height:100%;object-fit:cover}
+.author h3{font-size:13px;font-weight:800}
+.author small{font-size:11px;color:var(--muted);display:block;margin-top:4px}
+.story-menu{border:0;background:none;color:var(--muted);padding:8px}
+.story-content{padding:0 18px 14px}
+.story-category{
+ color:var(--primary);text-transform:uppercase;font-size:10px;
+ font-weight:800;letter-spacing:.8px;
+}
+.story-title{font-size:19px;font-weight:800;line-height:1.4;margin:9px 0}
+.story-description{
+ font-size:13px;color:var(--muted);line-height:1.8;
+ white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.story-image{
+ width:100%;max-height:430px;object-fit:cover;display:block;background:var(--soft);
+}
+.story-stats{
+ display:flex;justify-content:space-between;padding:12px 18px;
+ color:var(--muted);font-size:11px;
+}
+.story-actions{display:flex;border-top:1px solid var(--border);padding:5px 10px}
+.story-actions button{
+ flex:1;border:0;background:none;color:var(--muted);
+ padding:12px 4px;font-size:12px;font-weight:700;
+}
+.story-actions button:hover,.story-actions button.liked{color:var(--primary)}
+.story-actions button.saved{color:#e5a000}
+.comment-area{
+ padding:12px 18px;border-top:1px solid var(--border);display:none;
+}
+.comment-area.show{display:block}
+.comment-list{margin-bottom:10px}
+.comment-item{
+ background:var(--bg);padding:10px;border-radius:9px;
+ margin-bottom:7px;font-size:12px;
+}
+.comment-item strong{display:block;margin-bottom:4px}
+.comment-form{display:flex;gap:8px}
+.comment-form input{
+ min-width:0;flex:1;border:1px solid var(--border);
+ border-radius:20px;padding:10px 13px;background:var(--bg);
+ color:var(--text);outline:none;
+}
+.comment-form button{
+ border:0;background:var(--primary);color:white;
+ border-radius:20px;padding:0 15px;
+}
+.empty{
+ text-align:center;padding:55px 20px;background:var(--card);
+ border:1px solid var(--border);border-radius:16px;
+}
+.empty i{font-size:38px;color:var(--primary);margin-bottom:15px}
+.empty h3{margin-bottom:8px}
+.empty p{font-size:13px;color:var(--muted);line-height:1.7}
+.right-card{padding:17px;margin-bottom:17px}
+.right-card h3{font-size:14px;margin-bottom:15px}
+.trend{padding:12px 0;border-bottom:1px solid var(--border)}
+.trend:last-child{border:0}
+.trend small{font-size:10px;color:var(--muted)}
+.trend strong{font-size:12px;display:block;margin:5px 0}
+.trend span{font-size:10px;color:var(--muted)}
+.tip{
+ background:linear-gradient(135deg,#1769ff,#635bff);color:white;
+ padding:19px;border-radius:15px;margin-bottom:17px;
+}
+.tip h3{font-size:15px;margin-bottom:8px}
+.tip p{font-size:12px;line-height:1.7;opacity:.9}
+.tip button{
+ margin-top:14px;background:white;color:#1769ff;border:0;
+ padding:9px 12px;border-radius:8px;font-weight:800;font-size:11px;
+}
+.notification-panel{
+ position:fixed;right:25px;top:78px;width:min(360px,calc(100vw - 30px));
+ max-height:75vh;overflow-y:auto;background:var(--card);
+ border:1px solid var(--border);border-radius:15px;
+ box-shadow:0 15px 45px rgba(0,0,0,.18);z-index:200;display:none;
+}
+.notification-panel.show{display:block}
+.panel-head{
+ padding:17px;display:flex;justify-content:space-between;
+ border-bottom:1px solid var(--border);align-items:center;
+}
+.panel-head h3{font-size:15px}
+.panel-head button{border:0;background:none;color:var(--primary);font-size:11px}
+.notification-item{
+ padding:14px 17px;border-bottom:1px solid var(--border);
+ display:flex;gap:10px;font-size:12px;line-height:1.6;
+}
+.notification-item.unread{background:var(--soft)}
+.notification-item small{display:block;color:var(--muted);margin-top:4px}
+.notif-icon{
+ width:34px;height:34px;flex-shrink:0;border-radius:50%;
+ background:var(--soft);color:var(--primary);display:grid;place-items:center;
+}
+.no-notifications{text-align:center;padding:30px;color:var(--muted);font-size:12px}
+.modal{
+ position:fixed;inset:0;background:rgba(0,0,0,.55);
+ display:none;align-items:center;justify-content:center;
+ padding:15px;z-index:300;
+}
+.modal.show{display:flex}
+.modal-box{
+ width:100%;max-width:550px;max-height:90vh;overflow-y:auto;
+ background:var(--card);border-radius:17px;padding:23px;
+}
+.modal-head{
+ display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;
+}
+.modal-head h2{font-size:19px}
+.close-btn{
+ border:0;background:var(--soft);color:var(--text);
+ width:34px;height:34px;border-radius:50%;
+}
+.field{margin-bottom:15px}
+.field label{display:block;font-size:12px;font-weight:700;margin-bottom:8px}
+.field input,.field textarea,.field select{
+ width:100%;padding:12px;border:1px solid var(--border);
+ border-radius:10px;background:var(--bg);color:var(--text);outline:none;
+}
+.field textarea{min-height:120px;resize:vertical}
+.field input:focus,.field textarea:focus{border-color:var(--primary)}
+.image-preview{
+ width:100%;max-height:200px;object-fit:cover;border-radius:10px;
+ display:none;margin-top:10px;
+}
+.submit-btn{
+ width:100%;padding:13px;border:0;border-radius:10px;
+ color:white;background:var(--primary);font-weight:800;
+}
+.submit-btn:hover{background:var(--primary-dark)}
+.mobile-menu-btn{display:none}
+.mobile-bottom{
+ display:none;position:fixed;bottom:0;left:0;right:0;
+ height:62px;background:var(--card);border-top:1px solid var(--border);
+ z-index:90;justify-content:space-around;align-items:center;
+}
+.mobile-bottom a{color:var(--muted);font-size:19px}
+.mobile-bottom a.active{color:var(--primary)}
+.toast{
+ position:fixed;bottom:25px;left:50%;transform:translateX(-50%);
+ background:#172033;color:white;padding:12px 18px;border-radius:9px;
+ font-size:12px;z-index:500;display:none;max-width:90%;text-align:center;
+}
+.toast.show{display:block}
+@media(max-width:1100px){
+ .page{grid-template-columns:200px minmax(0,1fr)}
+ .rightbar{display:none}
+}
+@media(max-width:700px){
+ .topbar{height:62px;padding:0 15px}
+ .brand{font-size:21px}
+ .brand-icon{width:34px;height:34px}
+ .page{display:block;padding:17px 12px 85px}
+ .sidebar{display:none}
+ .heading h1{font-size:22px}
+ .heading p{font-size:11px}
+ .publish-btn{padding:10px 12px;font-size:11px}
+ .story-title{font-size:17px}
+ .story-description{font-size:12px}
+ .story-image{max-height:300px}
+ .mobile-bottom{display:flex}
+ .mobile-menu-btn{display:inline-grid}
+ .top-actions{gap:7px}
+ .icon-btn{width:37px;height:37px}
+ .composer{padding:13px}
+ .story-head{padding:14px}
+ .story-content{padding:0 14px 13px}
+ .story-stats{padding:11px 14px}
+ .story-actions button{font-size:11px}
+ .notification-panel{right:10px;top:68px}
+}
+@media(max-width:380px){
+ .heading{align-items:flex-start}
+ .heading h1{font-size:19px}
+ .publish-btn{font-size:10px}
+ .story-actions button{font-size:10px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+ <a href="index.html" class="brand">
+  <span class="brand-icon">N</span> NETRA
+ </a>
+
+ <div class="top-actions">
+  <button class="icon-btn" id="themeButton" title="Change theme">
+   <i class="fa-solid fa-moon"></i>
+  </button>
+  <button class="icon-btn" id="notificationButton" title="Notifications">
+   <i class="fa-regular fa-bell"></i>
+   <span class="notification-dot" id="notificationDot" style="display:none"></span>
+  </button>
+  <a href="Profile Page.html" class="avatar" title="Profile" id="headerAvatar">
+   <img id="headerProfileAvatar" src="" alt="Profile photo" style="display:none">
+   <span id="headerAvatarLetter">Y</span>
+  </a>
+ </div>
+</header>
+
+<div class="notification-panel" id="notificationPanel">
+ <div class="panel-head">
+  <h3>Notifications</h3>
+  <button id="markReadButton">Mark all as read</button>
+ </div>
+ <div id="notificationList"></div>
+</div>
+
+<div class="page">
+
+ <aside class="sidebar">
+  <div class="side-card">
+   <a href="HomePage.html" class="side-link"><i class="fa-solid fa-house"></i> Home</a>
+   <a href="NewsPage.html" class="side-link active"><i class="fa-regular fa-newspaper"></i> News</a>
+   <a href="Friendspage.html" class="side-link"><i class="fa-solid fa-user-group"></i> Friends</a>
+   <a href="Videos.html" class="side-link"><i class="fa-solid fa-circle-play"></i> NetraTube</a>
+   <a href="Watch page.html" class="side-link"><i class="fa-solid fa-clapperboard"></i> Reels</a>
+   <a href="Messagner.html" class="side-link"><i class="fa-solid fa-comment-dots"></i> Messenger</a>
+   <a href="Storepage.html" class="side-link"><i class="fa-solid fa-store"></i> Store</a>
+   <a href="Group page.html" class="side-link"><i class="fa-solid fa-people-group"></i> Groups</a>
+
+   <div class="side-title">PERSONAL</div>
+   <a href="Profile Page.html" class="side-link"><i class="fa-solid fa-user"></i> My Profile</a>
+   <a href="Notification.html" class="side-link"><i class="fa-regular fa-bell"></i> Notifications</a>
+   <a href="Settings.html" class="side-link"><i class="fa-solid fa-gear"></i> Settings</a>
+  </div>
+ </aside>
+
+ <main class="main">
+  <div class="heading">
+   <div>
+    <h1>Netra News</h1>
+    <p>Discover stories, ideas and what's happening around you.</p>
+   </div>
+   <button class="publish-btn" id="openPublish">
+    <i class="fa-solid fa-plus"></i> Publish
+   </button>
+  </div>
+
+  <div class="search-wrap">
+   <i class="fa-solid fa-magnifying-glass"></i>
+   <input type="search" id="searchInput" placeholder="Search news, stories or topics...">
+  </div>
+
+  <div class="categories" id="categories">
+   <button class="category active" data-category="All">All</button>
+   <button class="category" data-category="Trending">Trending</button>
+   <button class="category" data-category="Technology">Technology</button>
+   <button class="category" data-category="Business">Business</button>
+   <button class="category" data-category="Entertainment">Entertainment</button>
+   <button class="category" data-category="Sports">Sports</button>
+   <button class="category" data-category="Education">Education</button>
+   <button class="category" data-category="Lifestyle">Lifestyle</button>
+   <button class="category" data-category="Politics">Politics</button>
+  </div>
+
+  <section class="composer">
+   <div class="composer-top">
+    <a href="Profile Page.html" class="avatar" title="My Profile" id="composerAvatar">
+     <img id="composerProfileAvatar" src="" alt="Profile photo" style="display:none">
+     <span id="composerAvatarLetter">Y</span>
+    </a>
+    <div class="composer-input" id="composerOpen">Share a news story with the Netra community...</div>
+   </div>
+   <div class="composer-actions">
+    <button id="photoOpen"><i class="fa-regular fa-image" style="color:#16a36a"></i> Photo</button>
+    <button id="writeOpen"><i class="fa-solid fa-pen" style="color:#1769ff"></i> Write story</button>
+    <button id="trendOpen"><i class="fa-solid fa-arrow-trend-up" style="color:#e5a000"></i> Trending</button>
+   </div>
+  </section>
+
+  <div id="newsFeed"></div>
+ </main>
+
+ <aside class="rightbar">
+  <div class="tip">
+   <h3>Grow Your Business</h3>
+   <p>Share your ideas, connect with people and let your business reach a wider audience.</p>
+   <button onclick="window.location.href='Storepage.html'">Explore Store</button>
+  </div>
+
+  <div class="right-card">
+   <h3><i class="fa-solid fa-arrow-trend-up" style="color:#1769ff"></i> Trending Topics</h3>
+   <div class="trend">
+    <small>Technology</small>
+    <strong>#ArtificialIntelligence</strong>
+    <span>Discover new technology stories</span>
+   </div>
+   <div class="trend">
+    <small>Business</small>
+    <strong>#Entrepreneurship</strong>
+    <span>Business and innovation</span>
+   </div>
+   <div class="trend">
+    <small>Education</small>
+    <strong>#StudentLife</strong>
+    <span>Learning and development</span>
+   </div>
+   <div class="trend">
+    <small>Entertainment</small>
+    <strong>#Entertainment</strong>
+    <span>What's happening in entertainment</span>
+   </div>
+  </div>
+
+  <div class="right-card">
+   <h3>About Netra News</h3>
+   <p style="font-size:12px;color:var(--muted);line-height:1.8">
+    A place to discover information, share stories and explore different perspectives.
+   </p>
+  </div>
+ </aside>
+
+</div>
+
+<nav class="mobile-bottom">
+ <a href="HomePage.html"><i class="fa-solid fa-house"></i></a>
+ <a href="Friendspage.html"><i class="fa-solid fa-user-group"></i></a>
+ <a href="NewsPage.html" class="active"><i class="fa-regular fa-newspaper"></i></a>
+ <a href="Messagner.html"><i class="fa-solid fa-comment-dots"></i></a>
+ <a href="Profile Page.html"><i class="fa-solid fa-user"></i></a>
+</nav>
+
+<div class="modal" id="publishModal">
+ <div class="modal-box">
+  <div class="modal-head">
+   <h2>Publish a news story</h2>
+   <button class="close-btn" id="closePublish"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+
+  <form id="publishForm">
+   <div class="field">
+    <label for="storyTitle">Story headline</label>
+    <input id="storyTitle" maxlength="120" placeholder="Enter your headline..." required>
+   </div>
+
+   <div class="field">
+    <label for="storyCategory">Category</label>
+    <select id="storyCategory" required>
+     <option value="Technology">Technology</option>
+     <option value="Business">Business</option>
+     <option value="Entertainment">Entertainment</option>
+     <option value="Sports">Sports</option>
+     <option value="Education">Education</option>
+     <option value="Lifestyle">Lifestyle</option>
+     <option value="Politics">Politics</option>
+     <option value="Trending">Trending</option>
+    </select>
+   </div>
+
+   <div class="field">
+    <label for="storyDescription">Write your story</label>
+    <textarea id="storyDescription" maxlength="10000" placeholder="Share the details of your story..." required></textarea>
+   </div>
+
+   <div class="field">
+    <label for="storyImage">Upload an image (optional)</label>
+    <input type="file" id="storyImage" accept="image/*">
+    <img id="imagePreview" class="image-preview" alt="Image preview">
+   </div>
+
+   <button class="submit-btn" type="submit">Publish Story</button>
+  </form>
+ </div>
+</div>
+
+<div class="modal" id="commentModal">
+ <div class="modal-box">
+  <div class="modal-head">
+   <h2>Comments</h2>
+   <button class="close-btn" id="closeComments"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div id="commentModalContent"></div>
+ </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* STORAGE */
+const STORAGE_KEY = "netra-news-stories-v2";
+const NOTIFICATION_KEY = "netra-news-notifications-v2";
+const THEME_KEY = "netra-theme";
+const PROFILE_PHOTO_KEY = "netra-profile-photo";
+
+let stories = load(STORAGE_KEY, []);
+let notifications = load(NOTIFICATION_KEY, []);
+let selectedCategory = "All";
+let searchTerm = "";
+let currentImage = "";
+let activeCommentId = null;
+
+function load(key, fallback){
+ try{
+  const value = JSON.parse(localStorage.getItem(key));
+  return value ?? fallback;
+ }catch(error){
+  return fallback;
+ }
+}
+
+function save(){
+ try{
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(stories));
+  localStorage.setItem(NOTIFICATION_KEY, JSON.stringify(notifications));
+ }catch(error){
+  showToast("Storage is full. Try using a smaller image.");
+ }
+}
+
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g, char => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[char]);
+}
+
+function showToast(message){
+ const toast = document.getElementById("toast");
+ toast.textContent = message;
+ toast.classList.add("show");
+ clearTimeout(showToast.timer);
+ showToast.timer = setTimeout(()=>toast.classList.remove("show"),2500);
+}
+
+function formatDate(timestamp){
+ const date = new Date(timestamp);
+ return date.toLocaleString([], {
+  day:"numeric",month:"short",year:"numeric",
+  hour:"2-digit",minute:"2-digit"
+ });
+}
+
+/* PROFILE PHOTO SYNC */
+function loadProfileAvatar(){
+ let photo = "";
+
+ // First, read the profile photo saved by Netra Profile.
+ try{
+  const user = JSON.parse(localStorage.getItem("netraUser") || "{}");
+  photo = user.profileImage || "";
+ }catch(error){
+  console.error("Could not read Netra profile:",error);
+ }
+
+ // Check alternative photo keys used by older pages.
+ if(!photo){
+  const possiblePhotoKeys = [
+   PROFILE_PHOTO_KEY,
+   "netraProfilePicture",
+   "profilePhoto",
+   "profileImage",
+   "userProfilePhoto",
+   "netraProfileImage"
+  ];
+
+  for(const key of possiblePhotoKeys){
+   const savedPhoto = localStorage.getItem(key);
+
+   if(savedPhoto && savedPhoto.trim()){
+    photo = savedPhoto;
+    break;
+   }
+  }
+ }
+
+ // Update the header and composer avatars.
+ const avatarElements = [
+  {
+   image:document.getElementById("headerProfileAvatar"),
+   letter:document.getElementById("headerAvatarLetter")
+  },
+  {
+   image:document.getElementById("composerProfileAvatar"),
+   letter:document.getElementById("composerAvatarLetter")
+  }
+ ];
+
+ avatarElements.forEach(avatar=>{
+  if(!avatar.image || !avatar.letter) return;
+
+  if(photo){
+   avatar.image.src = photo;
+   avatar.image.style.display = "block";
+   avatar.letter.style.display = "none";
+
+   avatar.image.onerror = ()=>{
+    avatar.image.style.display = "none";
+    avatar.letter.style.display = "inline";
+   };
+  }else{
+   avatar.image.removeAttribute("src");
+   avatar.image.style.display = "none";
+   avatar.letter.style.display = "inline";
+  }
+ });
+}
+
+// Load the profile picture immediately.
+loadProfileAvatar();
+
+// Refresh the picture when returning to the News page.
+window.addEventListener("focus",loadProfileAvatar);
+window.addEventListener("pageshow",loadProfileAvatar);
+
+// Refresh when the profile is updated in another browser tab.
+window.addEventListener("storage",event=>{
+ if(!event.key || [
+  "netraUser",
+  PROFILE_PHOTO_KEY,
+  "netraProfilePicture",
+  "profilePhoto",
+  "profileImage",
+  "userProfilePhoto",
+  "netraProfileImage"
+ ].includes(event.key)){
+  loadProfileAvatar();
+ }
+});
+
+/* THEME */
+function applyTheme(){
+ const dark = localStorage.getItem(THEME_KEY) === "dark";
+ document.body.classList.toggle("dark",dark);
+ document.querySelector("#themeButton i").className =
+  dark ? "fa-solid fa-sun" : "fa-solid fa-moon";
+}
+
+document.getElementById("themeButton").addEventListener("click",()=>{
+ const dark = !document.body.classList.contains("dark");
+ localStorage.setItem(THEME_KEY,dark ? "dark" : "light");
+ applyTheme();
+});
+
+applyTheme();
+
+/* NOTIFICATIONS */
+function addNotification(message){
+ notifications.unshift({
+  id:Date.now()+Math.random(),
+  message,
+  time:Date.now(),
+  read:false
+ });
+ notifications = notifications.slice(0,100);
+ save();
+ renderNotifications();
+}
+
+function renderNotifications(){
+ const list = document.getElementById("notificationList");
+ const unread = notifications.filter(n=>!n.read).length;
+ document.getElementById("notificationDot").style.display =
+  unread ? "block" : "none";
+
+ if(!notifications.length){
+  list.innerHTML = '<div class="no-notifications">No notifications yet.</div>';
+  return;
+ }
+
+ list.innerHTML = notifications.map(n=>`
+  <div class="notification-item ${n.read ? "" : "unread"}">
+   <div class="notif-icon"><i class="fa-regular fa-bell"></i></div>
+   <div>
+    ${escapeHTML(n.message)}
+    <small>${formatDate(n.time)}</small>
+   </div>
+  </div>
+ `).join("");
+}
+
+document.getElementById("notificationButton").addEventListener("click",()=>{
+ document.getElementById("notificationPanel").classList.toggle("show");
+});
+
+document.getElementById("markReadButton").addEventListener("click",()=>{
+ notifications = notifications.map(n=>({...n,read:true}));
+ save();
+ renderNotifications();
+ showToast("All notifications marked as read.");
+});
+
+document.addEventListener("click",event=>{
+ const panel = document.getElementById("notificationPanel");
+ const button = document.getElementById("notificationButton");
+ if(!panel.contains(event.target) && !button.contains(event.target)){
+  panel.classList.remove("show");
+ }
+});
+
+/* PUBLISH MODAL */
+const modal = document.getElementById("publishModal");
+
+function openPublish(){
+ modal.classList.add("show");
+}
+
+function closePublish(){
+ modal.classList.remove("show");
+}
+
+document.getElementById("openPublish").addEventListener("click",openPublish);
+document.getElementById("composerOpen").addEventListener("click",openPublish);
+document.getElementById("writeOpen").addEventListener("click",openPublish);
+document.getElementById("photoOpen").addEventListener("click",openPublish);
+document.getElementById("trendOpen").addEventListener("click",()=>{
+ openPublish();
+ document.getElementById("storyCategory").value="Trending";
+});
+document.getElementById("closePublish").addEventListener("click",closePublish);
+
+modal.addEventListener("click",event=>{
+ if(event.target===modal) closePublish();
+});
+
+/* IMAGE UPLOAD */
+document.getElementById("storyImage").addEventListener("change",event=>{
+ const file = event.target.files[0];
+ const preview = document.getElementById("imagePreview");
+ currentImage = "";
+
+ if(!file){
+  preview.style.display="none";
+  return;
+ }
+
+ if(!file.type.startsWith("image/")){
+  showToast("Please select an image file.");
+  event.target.value="";
+  return;
+ }
+
+ if(file.size > 2*1024*1024){
+  showToast("Please choose an image smaller than 2MB.");
+  event.target.value="";
+  return;
+ }
+
+ const reader = new FileReader();
+ reader.onload = ()=>{
+  currentImage = reader.result;
+  preview.src=currentImage;
+  preview.style.display="block";
+ };
+ reader.readAsDataURL(file);
+});
+
+/* PUBLISH STORY */
+document.getElementById("publishForm").addEventListener("submit",event=>{
+ event.preventDefault();
+
+ const title = document.getElementById("storyTitle").value.trim();
+ const description = document.getElementById("storyDescription").value.trim();
+ const category = document.getElementById("storyCategory").value;
+
+ if(!title || !description){
+  showToast("Please enter a headline and story.");
+  return;
+ }
+
+ const story = {
+  id:Date.now()+Math.random(),
+  title,
+  description,
+  category,
+  image:currentImage,
+  author:"Netra Member",
+  date:Date.now(),
+  likes:[],
+  comments:[],
+  shares:0,
+  saved:false
+ };
+
+ stories.unshift(story);
+ save();
+ addNotification("Your story has been published successfully.");
+ renderStories();
+ event.target.reset();
+ currentImage="";
+ document.getElementById("imagePreview").style.display="none";
+ closePublish();
+ showToast("Your story has been published!");
+});
+
+/* CATEGORY FILTER */
+document.getElementById("categories").addEventListener("click",event=>{
+ const button = event.target.closest(".category");
+ if(!button) return;
+
+ document.querySelectorAll(".category").forEach(item=>item.classList.remove("active"));
+ button.classList.add("active");
+ selectedCategory = button.dataset.category;
+ renderStories();
+});
+
+/* SEARCH */
+document.getElementById("searchInput").addEventListener("input",event=>{
+ searchTerm = event.target.value.toLowerCase().trim();
+ renderStories();
+});
+
+/* RENDER STORIES */
+function renderStories(){
+ const feed = document.getElementById("newsFeed");
+
+ const filtered = stories.filter(story=>{
+  const matchesCategory = selectedCategory==="All" ||
+   story.category.toLowerCase()===selectedCategory.toLowerCase();
+
+  const searchable = [
+   story.title,story.description,story.category,story.author
+  ].join(" ").toLowerCase();
+
+  return matchesCategory && searchable.includes(searchTerm);
+ });
+
+ if(!filtered.length){
+  feed.innerHTML=`
+   <div class="empty">
+    <i class="fa-regular fa-newspaper"></i>
+    <h3>${stories.length ? "No matching stories" : "No news stories yet"}</h3>
+    <p>${stories.length
+     ? "Try another search or select a different category."
+     : "Be the first to share a story with the Netra community."}</p>
+    ${stories.length ? "" : '<button class="publish-btn" style="margin-top:17px" onclick="openPublish()">Publish the first story</button>'}
+   </div>`;
+  return;
+ }
+
+ feed.innerHTML=filtered.map(story=>{
+  const liked = (story.likes||[]).includes("local-user");
+  const saved = !!story.saved;
+
+  return `
+   <article class="feed-card" data-id="${story.id}">
+    <div class="story-head">
+     <div class="author">
+      <div class="author-avatar">N</div>
+      <div>
+       <h3>${escapeHTML(story.author || "Netra Member")}</h3>
+       <small>${formatDate(story.date)}</small>
+      </div>
+     </div>
+     <button class="story-menu" title="Story options" onclick="deleteStory('${story.id}')">
+      <i class="fa-solid fa-ellipsis"></i>
+     </button>
+    </div>
+
+    <div class="story-content">
+     <div class="story-category">${escapeHTML(story.category)}</div>
+     <h2 class="story-title">${escapeHTML(story.title)}</h2>
+     <p class="story-description">${escapeHTML(story.description)}</p>
+    </div>
+
+    ${story.image ? `<img class="story-image" src="${story.image}" alt="${escapeHTML(story.title)}">` : ""}
+
+    <div class="story-stats">
+     <span><i class="fa-solid fa-thumbs-up"></i> ${(story.likes||[]).length} likes</span>
+     <span>${(story.comments||[]).length} comments · ${story.shares||0} shares</span>
+    </div>
+
+    <div class="story-actions">
+     <button class="${liked ? "liked" : ""}" onclick="likeStory('${story.id}')">
+      <i class="fa-${liked ? "solid" : "regular"} fa-thumbs-up"></i> Like
+     </button>
+     <button onclick="openComments('${story.id}')">
+      <i class="fa-regular fa-comment"></i> Comment
+     </button>
+     <button onclick="shareStory('${story.id}')">
+      <i class="fa-solid fa-share"></i> Share
+     </button>
+     <button class="${saved ? "saved" : ""}" onclick="saveStory('${story.id}')">
+      <i class="fa-${saved ? "solid" : "regular"} fa-bookmark"></i> Save
+     </button>
+    </div>
+   </article>
+  `;
+ }).join("");
+}
+
+/* STORY ACTIONS */
+function findStory(id){
+ return stories.find(story=>String(story.id)===String(id));
+}
+
+function likeStory(id){
+ const story=findStory(id);
+ if(!story) return;
+
+ story.likes=story.likes||[];
+ const index=story.likes.indexOf("local-user");
+
+ if(index>=0){
+  story.likes.splice(index,1);
+ }else{
+  story.likes.push("local-user");
+  addNotification("You liked a news story.");
+ }
+
+ save();
+ renderStories();
+}
+
+function saveStory(id){
+ const story=findStory(id);
+ if(!story) return;
+
+ story.saved=!story.saved;
+ save();
+ renderStories();
+ showToast(story.saved ? "Story saved." : "Story removed from saved stories.");
+}
+
+function shareStory(id){
+ const story=findStory(id);
+ if(!story) return;
+
+ const shareText=story.title+"\n\n"+story.description;
+
+ if(navigator.share){
+  navigator.share({title:story.title,text:shareText,url:location.href})
+   .then(()=>{
+    story.shares=(story.shares||0)+1;
+    save();
+    renderStories();
+   })
+   .catch(()=>{});
+ }else if(navigator.clipboard){
+  navigator.clipboard.writeText(shareText).then(()=>{
+   story.shares=(story.shares||0)+1;
+   save();
+   renderStories();
+   showToast("Story copied. You can now share it.");
+  }).catch(()=>showToast("Unable to copy story."));
+ }else{
+  showToast("Sharing is not supported in this browser.");
+ }
+}
+
+/* DELETE OWN LOCAL STORY */
+function deleteStory(id){
+ const story=findStory(id);
+ if(!story) return;
+
+ if(!confirm("Remove this story from this browser?")) return;
+
+ stories=stories.filter(item=>String(item.id)!==String(id));
+ save();
+ renderStories();
+ showToast("Story removed.");
+}
+
+/* COMMENTS */
+function openComments(id){
+ activeCommentId=id;
+ const story=findStory(id);
+ if(!story) return;
+
+ const content=document.getElementById("commentModalContent");
+ const comments=story.comments||[];
+
+ content.innerHTML=`
+  <div class="comment-list">
+   ${comments.length ? comments.map(comment=>`
+    <div class="comment-item">
+     <strong>${escapeHTML(comment.author)}</strong>
+     ${escapeHTML(comment.text)}
+    </div>
+   `).join("") : '<p style="color:var(--muted);font-size:12px;margin-bottom:12px">No comments yet. Start the conversation.</p>'}
+  </div>
+  <form class="comment-form" id="commentForm">
+   <input id="commentInput" maxlength="500" placeholder="Write a comment..." required>
+   <button type="submit"><i class="fa-solid fa-paper-plane"></i></button>
+  </form>
+ `;
+
+ document.getElementById("commentModal").classList.add("show");
+
+ document.getElementById("commentForm").addEventListener("submit",event=>{
+  event.preventDefault();
+  const input=document.getElementById("commentInput");
+  const text=input.value.trim();
+  if(!text) return;
+
+  story.comments=story.comments||[];
+  story.comments.push({author:"Netra Member",text,date:Date.now()});
+  save();
+  openComments(id);
+  renderStories();
+  addNotification("A comment was added to a story.");
+ });
+}
+
+document.getElementById("closeComments").addEventListener("click",()=>{
+ document.getElementById("commentModal").classList.remove("show");
+});
+
+document.getElementById("commentModal").addEventListener("click",event=>{
+ if(event.target.id==="commentModal"){
+  event.currentTarget.classList.remove("show");
+ }
+});
+
+/* INITIALIZE */
+renderStories();
+renderNotifications();
+</script>
+</body>
+</html>

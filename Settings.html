@@ -1,0 +1,1518 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1769ff">
+<meta name="description" content="Manage your Netra account, privacy, notifications and appearance settings.">
+<title>Menu & Settings | Netra</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+:root {
+    --primary:#635bff;
+    --primary-dark:#5148e8;
+    --bg:#f5f7fb;
+    --surface:#fff;
+    --surface-soft:#f8f9fd;
+    --text:#172033;
+    --muted:#718096;
+    --border:#e7eaf1;
+    --shadow:0 8px 28px rgba(25,35,65,.06);
+    font-family:Inter,Arial,sans-serif;
+    color-scheme:light;
+}
+
+* { box-sizing:border-box; }
+
+html { scroll-behavior:smooth; }
+
+body {
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:Inter,Arial,sans-serif;
+    font-size:15px;
+    transition:background .2s,color .2s;
+}
+
+body.dark {
+    --bg:#0d1220;
+    --surface:#151d2e;
+    --surface-soft:#1b263a;
+    --text:#edf2ff;
+    --muted:#a0aec0;
+    --border:#2a354a;
+    --shadow:0 8px 28px rgba(0,0,0,.2);
+    color-scheme:dark;
+}
+
+a { color:inherit; text-decoration:none; }
+button,input,select { font:inherit; }
+button { cursor:pointer; }
+
+.topbar {
+    height:70px;
+    position:sticky;
+    top:0;
+    z-index:20;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 5%;
+    background:var(--surface);
+    border-bottom:1px solid var(--border);
+}
+
+.brand {
+    display:flex;
+    align-items:center;
+    gap:11px;
+    font-size:19px;
+    font-weight:800;
+    letter-spacing:.5px;
+}
+
+.logo {
+    display:grid;
+    place-items:center;
+    width:38px;
+    height:38px;
+    border-radius:12px;
+    color:#fff;
+    background:linear-gradient(135deg,#1769ff,#635bff);
+    font-size:22px;
+}
+
+.top-actions { display:flex; gap:10px; }
+
+.icon-btn {
+    width:42px;
+    height:42px;
+    border:1px solid var(--border);
+    border-radius:12px;
+    background:var(--surface-soft);
+    color:var(--text);
+    display:grid;
+    place-items:center;
+}
+
+.layout {
+    max-width:1440px;
+    margin:auto;
+    display:grid;
+    grid-template-columns:260px minmax(0,1fr);
+    gap:28px;
+    padding:28px 4% 60px;
+}
+
+.sidebar {
+    align-self:start;
+    position:sticky;
+    top:94px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:20px 14px;
+    box-shadow:var(--shadow);
+}
+
+.side-label {
+    padding:7px 12px;
+    color:var(--muted);
+    font-size:11px;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:1.1px;
+}
+
+.nav-item {
+    width:100%;
+    min-height:43px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:10px 12px;
+    margin:3px 0;
+    border:0;
+    border-radius:11px;
+    background:transparent;
+    color:var(--muted);
+    font-size:13px;
+    font-weight:600;
+    text-align:left;
+}
+
+.nav-item svg { width:18px; height:18px; flex-shrink:0; }
+
+.nav-item:hover,
+.nav-item.active {
+    background:rgba(99,91,255,.1);
+    color:var(--primary);
+}
+
+.nav-item .arrow { margin-left:auto; width:15px; }
+
+.sidebar-divider {
+    border:0;
+    border-top:1px solid var(--border);
+    margin:15px 5px;
+}
+
+.sidebar-note {
+    margin:18px 9px 4px;
+    padding:13px;
+    border-radius:12px;
+    background:var(--surface-soft);
+    color:var(--muted);
+    font-size:11px;
+    line-height:1.7;
+}
+
+main { min-width:0; }
+
+.page-heading { margin:5px 0 24px; }
+
+.eyebrow {
+    color:var(--primary);
+    font-size:11px;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:1.2px;
+}
+
+.page-heading h1 {
+    margin:9px 0;
+    font-size:30px;
+    letter-spacing:-1px;
+}
+
+.page-heading p,
+.section-heading p {
+    margin:0;
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.6;
+}
+
+.search {
+    height:48px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:0 15px;
+    margin-bottom:22px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:12px;
+    color:var(--muted);
+}
+
+.search svg { width:18px; }
+
+.search input {
+    width:100%;
+    border:0;
+    outline:0;
+    background:transparent;
+    color:var(--text);
+    font-size:13px;
+}
+
+.section {
+    scroll-margin-top:92px;
+    margin-bottom:20px;
+}
+
+.panel {
+    padding:23px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:17px;
+    box-shadow:var(--shadow);
+}
+
+.section-heading {
+    display:flex;
+    align-items:center;
+    gap:13px;
+    margin-bottom:19px;
+}
+
+.section-heading h2 {
+    font-size:17px;
+    margin:0 0 5px;
+}
+
+.section-symbol {
+    width:43px;
+    height:43px;
+    display:grid;
+    place-items:center;
+    border-radius:13px;
+    background:rgba(99,91,255,.1);
+    color:var(--primary);
+}
+
+.section-symbol svg { width:20px; }
+
+.menu-grid {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px;
+}
+
+.menu-tile {
+    min-height:145px;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    padding:16px;
+    border:1px solid var(--border);
+    border-radius:13px;
+    background:var(--surface-soft);
+    transition:.2s;
+}
+
+.menu-tile:hover {
+    border-color:var(--primary);
+    transform:translateY(-2px);
+}
+
+.tile-icon {
+    width:35px;
+    height:35px;
+    display:grid;
+    place-items:center;
+    border-radius:10px;
+    background:rgba(99,91,255,.12);
+    color:var(--primary);
+    margin-bottom:11px;
+}
+
+.tile-icon svg { width:18px; }
+
+.tile-title { font-size:13px; font-weight:700; }
+
+.tile-desc {
+    margin-top:6px;
+    color:var(--muted);
+    font-size:11px;
+    line-height:1.5;
+}
+
+.setting-row {
+    min-height:76px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:13px 0;
+    border-top:1px solid var(--border);
+}
+
+.setting-row:first-of-type { border-top:0; }
+
+.setting-icon {
+    width:38px;
+    height:38px;
+    flex-shrink:0;
+    display:grid;
+    place-items:center;
+    border-radius:11px;
+    background:var(--surface-soft);
+    color:var(--primary);
+}
+
+.setting-icon svg { width:18px; }
+
+.setting-info { flex:1; min-width:0; }
+
+.setting-info h3 {
+    margin:0 0 5px;
+    font-size:13px;
+    font-weight:700;
+}
+
+.setting-info p {
+    margin:0;
+    color:var(--muted);
+    font-size:11px;
+    line-height:1.5;
+}
+
+.toggle {
+    appearance:none;
+    width:43px;
+    height:24px;
+    flex-shrink:0;
+    border-radius:30px;
+    background:#cbd2df;
+    position:relative;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.toggle:before {
+    content:"";
+    position:absolute;
+    width:18px;
+    height:18px;
+    left:3px;
+    top:3px;
+    border-radius:50%;
+    background:white;
+    transition:.2s;
+    box-shadow:0 1px 3px #0002;
+}
+
+.toggle:checked { background:var(--primary); }
+.toggle:checked:before { transform:translateX(19px); }
+
+.select-control {
+    max-width:145px;
+    padding:9px 11px;
+    border:1px solid var(--border);
+    border-radius:9px;
+    background:var(--surface-soft);
+    color:var(--text);
+    font-size:12px;
+}
+
+.action-btn {
+    border:0;
+    border-radius:9px;
+    padding:9px 15px;
+    background:var(--primary);
+    color:white;
+    font-size:12px;
+    font-weight:700;
+    transition:.2s;
+}
+
+.action-btn:hover {
+    filter:brightness(.97);
+    transform:translateY(-1px);
+}
+
+.row-action { flex-shrink:0; }
+
+.cancel-btn {
+    background:var(--surface-soft);
+    color:var(--text);
+    border:1px solid var(--border);
+}
+
+.hidden { display:none!important; }
+
+.empty-search {
+    display:none;
+    padding:25px;
+    text-align:center;
+    color:var(--muted);
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:14px;
+}
+
+.footer {
+    text-align:center;
+    padding:25px 10px;
+    color:var(--muted);
+    font-size:11px;
+    line-height:1.8;
+}
+
+.mobile-nav { display:none; }
+
+.toast {
+    position:fixed;
+    z-index:50;
+    left:50%;
+    bottom:25px;
+    transform:translate(-50%,20px);
+    opacity:0;
+    pointer-events:none;
+    padding:12px 18px;
+    border-radius:10px;
+    background:#172033;
+    color:white;
+    font-size:12px;
+    box-shadow:var(--shadow);
+    transition:.25s;
+}
+
+.toast.show {
+    opacity:1;
+    transform:translate(-50%,0);
+}
+
+.confirm-overlay {
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:60;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    background:rgba(5,10,25,.58);
+}
+
+.confirm-overlay.open { display:flex; }
+
+.confirm-box {
+    width:min(100%,420px);
+    padding:25px;
+    border:1px solid var(--border);
+    border-radius:17px;
+    background:var(--surface);
+    box-shadow:0 20px 70px #0003;
+}
+
+.confirm-box h2 {
+    margin:0 0 10px;
+    font-size:19px;
+}
+
+.confirm-box p {
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.7;
+}
+
+.confirm-actions {
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    margin-top:22px;
+}
+
+@media(max-width:950px) {
+    .layout {
+        grid-template-columns:220px minmax(0,1fr);
+        gap:18px;
+        padding-left:3%;
+        padding-right:3%;
+    }
+
+    .menu-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
+@media(max-width:680px) {
+    .topbar { height:60px; padding:0 17px; }
+
+    .layout {
+        display:block;
+        padding:22px 14px 90px;
+    }
+
+    .sidebar { display:none; }
+
+    .page-heading h1 { font-size:25px; }
+
+    .panel { padding:17px; }
+
+    .menu-grid {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:9px;
+    }
+
+    .menu-tile {
+        min-height:135px;
+        padding:12px;
+    }
+
+    .setting-row { gap:10px; }
+
+    .setting-info p { font-size:10px; }
+    .setting-info h3 { font-size:12px; }
+
+    .select-control { max-width:115px; }
+
+    .mobile-nav {
+        position:fixed;
+        z-index:30;
+        bottom:0;
+        left:0;
+        right:0;
+        display:flex;
+        justify-content:space-around;
+        padding:9px 5px calc(9px + env(safe-area-inset-bottom));
+        background:var(--surface);
+        border-top:1px solid var(--border);
+    }
+
+    .mobile-nav a {
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        gap:4px;
+        min-width:54px;
+        color:var(--muted);
+        font-size:9px;
+        font-weight:600;
+    }
+
+    .mobile-nav a svg { width:19px; height:19px; }
+    .mobile-nav a.active { color:var(--primary); }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    html { scroll-behavior:auto; }
+    *,*::before,*::after {
+        transition:none!important;
+        animation:none!important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <a href="Homepage.html" class="brand">
+        <span class="logo">N</span>
+        <span>NETRA</span>
+    </a>
+
+    <div class="top-actions">
+        <button class="icon-btn" id="themeButton"
+                aria-label="Toggle dark mode" title="Toggle dark mode">
+            <i data-lucide="moon"></i>
+        </button>
+
+        <button class="icon-btn" id="searchButton"
+                aria-label="Search settings" title="Search">
+            <i data-lucide="search"></i>
+        </button>
+    </div>
+</header>
+
+<div class="layout">
+
+<aside class="sidebar">
+    <div class="side-label">Workspace</div>
+
+    <a class="nav-item" href="Homepage.html">
+        <i data-lucide="house"></i> Home
+    </a>
+
+    <a class="nav-item" href="Friendspage.html">
+        <i data-lucide="users"></i> Friends
+    </a>
+
+    <a class="nav-item" href="Group page.html">
+        <i data-lucide="users-round"></i> Groups
+    </a>
+
+    <a class="nav-item" href="Messagner.html">
+        <i data-lucide="messages-square"></i> Messenger
+    </a>
+
+    <a class="nav-item" href="Newspage.html">
+        <i data-lucide="newspaper"></i> News Page
+    </a>
+
+    <a class="nav-item" href="Watch page.html">
+        <i data-lucide="play-square"></i> Netra Reels
+    </a>
+
+    <a class="nav-item" href="Storepage.html">
+        <i data-lucide="shopping-bag"></i> Netra Store
+    </a>
+
+    <a class="nav-item" href="Notification.html">
+        <i data-lucide="bell"></i> Notifications
+    </a>
+
+    <hr class="sidebar-divider">
+
+    <div class="side-label">Preferences</div>
+
+    <button class="nav-item active" data-target="menuSection">
+        <i data-lucide="layout-grid"></i> Menu
+        <i data-lucide="chevron-right" class="arrow"></i>
+    </button>
+
+    <button class="nav-item" data-target="accountSection">
+        <i data-lucide="user-round"></i> Account
+    </button>
+
+    <button class="nav-item" data-target="privacySection">
+        <i data-lucide="shield-check"></i> Privacy & Security
+    </button>
+
+    <button class="nav-item" data-target="notificationSection">
+        <i data-lucide="bell-ring"></i> Notifications
+    </button>
+
+    <button class="nav-item" data-target="appearanceSection">
+        <i data-lucide="palette"></i> Appearance
+    </button>
+
+    <button class="nav-item" data-target="mediaSection">
+        <i data-lucide="image"></i> Media
+    </button>
+
+    <button class="nav-item" data-target="languageSection">
+        <i data-lucide="languages"></i> Language
+    </button>
+
+    <hr class="sidebar-divider">
+
+    <a class="nav-item" href="profile page.html">
+        <i data-lucide="circle-user-round"></i> My Profile
+    </a>
+
+    <div class="sidebar-note">
+        Make Netra yours. Manage your account, privacy, notifications and appearance from one place.
+    </div>
+</aside>
+
+<main>
+
+    <div class="page-heading">
+        <div class="eyebrow">Your Netra workspace</div>
+        <h1>Menu & Settings</h1>
+        <p>Manage your experience, personalize your account, and control how you use Netra.</p>
+    </div>
+
+    <div class="search" id="searchBox">
+        <i data-lucide="search"></i>
+        <input id="settingsSearch" type="search"
+               placeholder="Search settings, privacy, appearance..."
+               aria-label="Search settings">
+    </div>
+
+    <section class="section" id="menuSection">
+        <div class="panel">
+            <div class="section-heading">
+                <div class="section-symbol">
+                    <i data-lucide="layout-grid"></i>
+                </div>
+                <div>
+                    <h2>Explore Netra</h2>
+                    <p>Your favorite places, all in one menu.</p>
+                </div>
+            </div>
+
+            <div class="menu-grid">
+
+                <a class="menu-tile" href="profile page.html" data-search="profile account">
+                    <span class="tile-icon"><i data-lucide="user-round"></i></span>
+                    <span class="tile-title">My Profile</span>
+                    <span class="tile-desc">View your profile and personal information.</span>
+                </a>
+
+                <a class="menu-tile" href="Friendspage.html" data-search="friends connections">
+                    <span class="tile-icon"><i data-lucide="users"></i></span>
+                    <span class="tile-title">Friends</span>
+                    <span class="tile-desc">Discover people and build connections.</span>
+                </a>
+
+                <a class="menu-tile" href="Group page.html" data-search="groups community">
+                    <span class="tile-icon"><i data-lucide="users-round"></i></span>
+                    <span class="tile-title">Groups</span>
+                    <span class="tile-desc">Find communities around your interests.</span>
+                </a>
+
+                <a class="menu-tile" href="Messagner.html" data-search="messages messenger chats">
+                    <span class="tile-icon"><i data-lucide="messages-square"></i></span>
+                    <span class="tile-title">Messenger</span>
+                    <span class="tile-desc">Connect through conversations.</span>
+                </a>
+
+                <a class="menu-tile" href="Newspage.html" data-search="news feed posts">
+                    <span class="tile-icon"><i data-lucide="newspaper"></i></span>
+                    <span class="tile-title">News Page</span>
+                    <span class="tile-desc">See posts and updates.</span>
+                </a>
+
+                <a class="menu-tile" href="Watch page.html" data-search="videos watch reels">
+                    <span class="tile-icon"><i data-lucide="play-square"></i></span>
+                    <span class="tile-title">Netra Reels</span>
+                    <span class="tile-desc">Discover video content and creators.</span>
+                </a>
+
+                <a class="menu-tile" href="Storepage.html" data-search="store shopping products">
+                    <span class="tile-icon"><i data-lucide="shopping-bag"></i></span>
+                    <span class="tile-title">Netra Store</span>
+                    <span class="tile-desc">Explore products and shopping links.</span>
+                </a>
+
+                <a class="menu-tile" href="Notification.html" data-search="notifications alerts">
+                    <span class="tile-icon"><i data-lucide="bell"></i></span>
+                    <span class="tile-title">Notifications</span>
+                    <span class="tile-desc">Manage your activity updates.</span>
+                </a>
+
+                <a class="menu-tile" href="Netra AI.html" data-search="ai assistant chatbot">
+                    <span class="tile-icon"><i data-lucide="bot"></i></span>
+                    <span class="tile-title">Netra AI</span>
+                    <span class="tile-desc">Explore your AI assistant.</span>
+                </a>
+
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="accountSection">
+        <div class="panel">
+            <div class="section-heading">
+                <div class="section-symbol"><i data-lucide="user-round"></i></div>
+                <div>
+                    <h2>Account</h2>
+                    <p>Manage your account preferences.</p>
+                </div>
+            </div>
+
+            <div class="setting-row" data-search="profile personal information">
+                <div class="setting-icon"><i data-lucide="contact-round"></i></div>
+                <div class="setting-info">
+                    <h3>Profile information</h3>
+                    <p>View and update your public profile.</p>
+                </div>
+                <a class="action-btn row-action" href="profile page.html">View</a>
+            </div>
+
+            <div class="setting-row" data-search="private profile account visibility">
+                <div class="setting-icon"><i data-lucide="lock-keyhole"></i></div>
+                <div class="setting-info">
+                    <h3>Private profile</h3>
+                    <p>Save your preference for a more private profile.</p>
+                </div>
+                <input class="toggle persist-toggle" type="checkbox"
+                       id="privateProfile" aria-label="Private profile">
+            </div>
+
+            <div class="setting-row" data-search="activity status online active">
+                <div class="setting-icon"><i data-lucide="circle-dot"></i></div>
+                <div class="setting-info">
+                    <h3>Activity status</h3>
+                    <p>Save whether you prefer to show your activity status.</p>
+                </div>
+                <input class="toggle persist-toggle" type="checkbox"
+                       id="activityStatus" checked aria-label="Activity status">
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="privacySection">
+        <div class="panel">
+            <div class="section-heading">
+                <div class="section-symbol"><i data-lucide="shield-check"></i></div>
+                <div>
+                    <h2>Privacy & Security</h2>
+                    <p>Choose your preferences for your Netra experience.</p>
+                </div>
+            </div>
+
+            <div class="setting-row" data-search="recommendations suggested content">
+                <div class="setting-icon"><i data-lucide="sparkles"></i></div>
+                <div class="setting-info">
+                    <h3>Personalized recommendations</h3>
+                    <p>Save your preference for personalized suggestions.</p>
+                </div>
+                <input class="toggle persist-toggle" type="checkbox"
+                       id="recommendations" checked aria-label="Recommendations">
+            </div>
+
+            <div class="setting-row" data-search="password security">
+                <div class="setting-icon"><i data-lucide="key-round"></i></div>
+                <div class="setting-info">
+                    <h3>Password and security</h3>
+                    <p>Account security controls require a connected authentication system.</p>
+                </div>
+                <button class="action-btn row-action"
+                        data-notice="Connect your authentication system to manage password and security settings.">
+                    Manage
+                </button>
+            </div>
+
+            <div class="setting-row" data-search="terms privacy policy legal">
+                <div class="setting-icon"><i data-lucide="file-text"></i></div>
+                <div class="setting-info">
+                    <h3>Terms & Privacy Policy</h3>
+                    <p>Connect your published terms and privacy policy.</p>
+                </div>
+                <button class="action-btn row-action"
+                        data-notice="Add your published Terms of Service and Privacy Policy pages here.">
+                    Read
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="notificationSection">
+        <div class="panel">
+            <div class="section-heading">
+                <div class="section-symbol"><i data-lucide="bell-ring"></i></div>
+                <div>
+                    <h2>Notifications</h2>
+                    <p>Choose which updates you prefer.</p>
+                </div>
+            </div>
+
+            <div class="setting-row" data-search="push notifications alerts">
+                <div class="setting-icon"><i data-lucide="bell"></i></div>
+                <div class="setting-info">
+                    <h3>Push notifications</h3>
+                    <p>Save your preference for notification alerts.</p>
+                </div>
+                <input class="toggle persist-toggle" type="checkbox"
+                       id="pushNotifications" checked aria-label="Push notifications">
+            </div>
+
+            <div class="setting-row" data-search="likes comments posts">
+                <div class="setting-icon"><i data-lucide="heart"></i></div>
+                <div class="setting-info">
+                    <h3>Likes and comments</h3>
+                    <p>Updates about interactions with your posts.</p>
+                </div>
+                <input class="toggle persist-toggle" type="checkbox"
+                       id="socialNotifications" checked aria-label="Likes and comments">
+            </div>
+
+            <div class="setting-row" data-search="friend requests connections">
+                <div class="setting-icon"><i data-lucide="user-plus"></i></div>
+                <div class="setting-info">
+                    <h3>Friend requests</h3>
+                    <p>Updates about new connection requests.</p>
+                </div>
+                <input class="toggle persist-toggle" type="checkbox"
+                       id="friendNotifications" checked aria-label="Friend requests">
+            </div>
+
+            <div class="setting-row" data-search="messages messenger chat">
+                <div class="setting-icon"><i data-lucide="message-circle"></i></div>
+                <div class="setting-info">
+                    <h3>Messages</h3>
+                    <p>Alerts when someone sends you a message.</p>
+                </div>
+                <input class="toggle persist-toggle" type="checkbox"
+                       id="messageNotifications" checked aria-label="Message notifications">
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="appearanceSection">
+        <div class="panel">
+            <div class="section-heading">
+                <div class="section-symbol"><i data-lucide="palette"></i></div>
+                <div>
+                    <h2>Appearance</h2>
+                    <p>Make Netra feel right for you.</p>
+                </div>
+            </div>
+
+            <div class="setting-row" data-search="dark mode light mode theme">
+                <div class="setting-icon"><i data-lucide="moon-star"></i></div>
+                <div class="setting-info">
+                    <h3>Dark Mode</h3>
+                    <p>Switch between light and dark themes across supported Netra pages.</p>
+                </div>
+                <input class="toggle" type="checkbox" id="darkMode"
+                       aria-label="Dark mode">
+            </div>
+
+            <div class="setting-row" data-search="display text size font">
+                <div class="setting-icon"><i data-lucide="case-sensitive"></i></div>
+                <div class="setting-info">
+                    <h3>Text size</h3>
+                    <p>Adjust the base text size on this page.</p>
+                </div>
+                <select class="select-control persist-select" id="textSize">
+                    <option value="small">Small</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="large">Large</option>
+                </select>
+            </div>
+
+            <div class="setting-row" data-search="reduced motion animation">
+                <div class="setting-icon"><i data-lucide="accessibility"></i></div>
+                <div class="setting-info">
+                    <h3>Reduce motion</h3>
+                    <p>Reduce animations and transitions on this page.</p>
+                </div>
+                <input class="toggle persist-toggle" type="checkbox"
+                       id="reducedMotion" aria-label="Reduce motion">
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="mediaSection">
+        <div class="panel">
+            <div class="section-heading">
+                <div class="section-symbol"><i data-lucide="image"></i></div>
+                <div>
+                    <h2>Media</h2>
+                    <p>Choose your media playback preferences.</p>
+                </div>
+            </div>
+
+            <div class="setting-row" data-search="autoplay videos playback">
+                <div class="setting-icon"><i data-lucide="play-circle"></i></div>
+                <div class="setting-info">
+                    <h3>Video autoplay</h3>
+                    <p>Choose when videos should autoplay where supported.</p>
+                </div>
+                <select class="select-control persist-select" id="autoplay">
+                    <option value="always">Always</option>
+                    <option value="wifi">Wi-Fi only</option>
+                    <option value="never" selected>Never</option>
+                </select>
+            </div>
+
+            <div class="setting-row" data-search="data saver mobile data">
+                <div class="setting-icon"><i data-lucide="gauge"></i></div>
+                <div class="setting-info">
+                    <h3>Data saver</h3>
+                    <p>Save your preference to reduce media data use where supported.</p>
+                </div>
+                <input class="toggle persist-toggle" type="checkbox"
+                       id="dataSaver" aria-label="Data saver">
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="languageSection">
+        <div class="panel">
+            <div class="section-heading">
+                <div class="section-symbol"><i data-lucide="languages"></i></div>
+                <div>
+                    <h2>Language</h2>
+                    <p>Choose your preferred display language.</p>
+                </div>
+            </div>
+
+            <div class="setting-row" data-search="language English">
+                <div class="setting-icon"><i data-lucide="globe"></i></div>
+                <div class="setting-info">
+                    <h3>App language</h3>
+                    <p>This saves your preference; translating all page text requires language support.</p>
+                </div>
+                <select class="select-control persist-select" id="language">
+                    <option value="en">English</option>
+                    <option value="fr">Français</option>
+                    <option value="es">Español</option>
+                    <option value="pt">Português</option>
+                    <option value="other">Others</option>
+                </select>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="resetSection">
+        <div class="panel">
+            <div class="section-heading">
+                <div class="section-symbol"><i data-lucide="settings-2"></i></div>
+                <div>
+                    <h2>More settings</h2>
+                    <p>Manage your preferences and account access.</p>
+                </div>
+            </div>
+
+            <div class="setting-row" data-search="clear reset preferences">
+                <div class="setting-icon"><i data-lucide="rotate-ccw"></i></div>
+                <div class="setting-info">
+                    <h3>Reset preferences</h3>
+                    <p>Restore default settings on this device.</p>
+                </div>
+                <button class="action-btn row-action" id="resetButton">Reset</button>
+            </div>
+
+            <div class="setting-row" data-search="logout log out sign out exit account">
+                <div class="setting-icon">
+                    <i data-lucide="log-out"></i>
+                </div>
+
+                <div class="setting-info">
+                    <h3>Log Out</h3>
+                    <p>Securely sign out of your Netra account and return to the welcome page.</p>
+                </div>
+
+                <button class="action-btn row-action" id="logoutButton">
+                    Log Out
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <div class="empty-search" id="emptySearch">
+        <i data-lucide="search-x"></i>
+        <p>No matching settings found. Try another search.</p>
+    </div>
+
+    <footer class="footer">
+        NETRA · Connect. Discover. Belong.<br>
+        © 2027 Netra. All rights reserved.
+    </footer>
+
+</main>
+</div>
+
+<nav class="mobile-nav" aria-label="Mobile navigation">
+    <a href="Homepage.html">
+        <i data-lucide="house"></i>
+        <span>Home</span>
+    </a>
+
+    <a href="Friendspage.html">
+        <i data-lucide="users"></i>
+        <span>Friends</span>
+    </a>
+
+    <a href="Messagner.html">
+        <i data-lucide="messages-square"></i>
+        <span>Messages</span>
+    </a>
+
+    <a href="Notification.html">
+        <i data-lucide="bell"></i>
+        <span>Alerts</span>
+    </a>
+
+    <a href="Settings.html" class="active">
+        <i data-lucide="settings"></i>
+        <span>Settings</span>
+    </a>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="confirm-overlay" id="confirmOverlay"
+     role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+
+    <div class="confirm-box">
+        <h2 id="confirmTitle">Reset preferences?</h2>
+
+        <p>
+            This will restore the settings on this device to their default values.
+            Your account and content will not be deleted.
+        </p>
+
+        <div class="confirm-actions">
+            <button class="action-btn cancel-btn" id="cancelReset">
+                Cancel
+            </button>
+
+            <button class="action-btn" id="confirmReset">
+                Reset settings
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="confirm-overlay" id="logoutOverlay"
+     role="dialog" aria-modal="true" aria-labelledby="logoutTitle">
+
+    <div class="confirm-box">
+        <h2 id="logoutTitle">Log out of Netra?</h2>
+
+        <p>
+            Are you sure you want to log out of your Netra account?
+            You will be redirected to the welcome page.
+        </p>
+
+        <div class="confirm-actions">
+            <button class="action-btn cancel-btn" id="cancelLogout">
+                Cancel
+            </button>
+
+            <button class="action-btn" id="confirmLogout">
+                Yes, Log Out
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (() => {
+    "use strict";
+
+    const $ = id => document.getElementById(id);
+    const toast = $("toast");
+    let toastTimer;
+
+    /* TOAST MESSAGE */
+    function notify(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+
+        clearTimeout(toastTimer);
+
+        toastTimer = setTimeout(() => {
+            toast.classList.remove("show");
+        }, 2600);
+    }
+
+    /* SAVE AND READ PREFERENCES */
+    function save(key, value) {
+        try {
+            localStorage.setItem(
+                "netra_settings_" + key,
+                String(value)
+            );
+        } catch (error) {
+            notify("Unable to save this preference in your browser.");
+        }
+    }
+
+    function read(key) {
+        try {
+            return localStorage.getItem("netra_settings_" + key);
+        } catch (error) {
+            return null;
+        }
+    }
+
+    /* SHARED NETRA THEME */
+    function applyTheme(dark, persist = true) {
+        document.body.classList.toggle("dark", dark);
+
+        $("darkMode").checked = dark;
+
+        $("themeButton").innerHTML = dark
+            ? '<i data-lucide="sun"></i>'
+            : '<i data-lucide="moon"></i>';
+
+        if (persist) {
+            const theme = dark ? "dark" : "light";
+
+            try {
+                localStorage.setItem("netra-theme", theme);
+
+                localStorage.setItem(
+                    "netra_settings_darkMode",
+                    String(dark)
+                );
+            } catch (error) {
+                notify("Unable to save this preference in your browser.");
+            }
+        }
+
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+    }
+
+    function readSharedTheme() {
+        try {
+            const theme = localStorage.getItem("netra-theme");
+
+            if (theme === "dark" || theme === "light") {
+                return theme === "dark";
+            }
+        } catch (error) {}
+
+        const legacy = read("darkMode");
+
+        if (legacy !== null) {
+            return legacy === "true";
+        }
+
+        return window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches;
+    }
+
+    /* LOAD SAVED THEME */
+    applyTheme(readSharedTheme(), false);
+
+    /* SYNC THEME ACROSS OPEN NETRA TABS */
+    window.addEventListener("storage", event => {
+        if (
+            event.key === "netra-theme" &&
+            (event.newValue === "dark" || event.newValue === "light")
+        ) {
+            applyTheme(event.newValue === "dark", false);
+        }
+    });
+
+    /* DARK MODE SWITCH */
+    $("darkMode").addEventListener("change", () => {
+        applyTheme($("darkMode").checked);
+        notify("Appearance updated.");
+    });
+
+    $("themeButton").addEventListener("click", () => {
+        applyTheme(!document.body.classList.contains("dark"));
+        notify("Appearance updated.");
+    });
+
+    /* SAVE TOGGLE PREFERENCES */
+    document.querySelectorAll(".persist-toggle").forEach(input => {
+        const value = read(input.id);
+
+        if (value !== null) {
+            input.checked = value === "true";
+        }
+
+        input.addEventListener("change", () => {
+            save(input.id, input.checked);
+            notify("Preference saved on this device.");
+        });
+    });
+
+    /* TEXT SIZE */
+    function applyTextSize(size) {
+        document.documentElement.style.fontSize =
+            size === "small" ? "14px" :
+            size === "large" ? "18px" : "16px";
+    }
+
+    /* SAVE SELECT PREFERENCES */
+    document.querySelectorAll(".persist-select").forEach(select => {
+        const value = read(select.id);
+
+        if (
+            value !== null &&
+            [...select.options].some(option => option.value === value)
+        ) {
+            select.value = value;
+        }
+
+        select.addEventListener("change", () => {
+            save(select.id, select.value);
+
+            if (select.id === "textSize") {
+                applyTextSize(select.value);
+            }
+
+            notify("Preference saved on this device.");
+        });
+    });
+
+    applyTextSize($("textSize").value);
+
+    /* SETTINGS NAVIGATION */
+    document.querySelectorAll("[data-target]").forEach(button => {
+        button.addEventListener("click", () => {
+            const section = $(button.dataset.target);
+
+            if (!section) return;
+
+            section.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+            document.querySelectorAll(".sidebar .nav-item").forEach(item => {
+                item.classList.toggle("active", item === button);
+            });
+        });
+    });
+
+    /* SEARCH SETTINGS */
+    $("settingsSearch").addEventListener("input", () => {
+        const query = $("settingsSearch").value.trim().toLowerCase();
+        let total = 0;
+
+        document.querySelectorAll(".section").forEach(section => {
+            let sectionCount = 0;
+
+            section.querySelectorAll("[data-search]").forEach(item => {
+                const text = (
+                    item.innerText + " " + (item.dataset.search || "")
+                ).toLowerCase();
+
+                const match = !query || text.includes(query);
+
+                item.classList.toggle("hidden", !match);
+
+                if (match) sectionCount++;
+            });
+
+            section.classList.toggle(
+                "hidden",
+                Boolean(query) && sectionCount === 0
+            );
+
+            total += sectionCount;
+        });
+
+        $("emptySearch").style.display =
+            query && total === 0 ? "block" : "none";
+
+        if (query) {
+            $("emptySearch").querySelector("p").textContent =
+                total === 0
+                    ? "No matching settings found. Try another search."
+                    : total + " matching item(s) found.";
+        }
+    });
+
+    $("searchButton").addEventListener("click", () => {
+        $("searchBox").scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+
+        $("settingsSearch").focus();
+    });
+
+    /* REDUCED MOTION */
+    function applyMotion() {
+        let style = $("motionStyle");
+
+        if (!style) {
+            style = document.createElement("style");
+            style.id = "motionStyle";
+            document.head.appendChild(style);
+        }
+
+        style.textContent = $("reducedMotion").checked
+            ? "*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}"
+            : "";
+    }
+
+    applyMotion();
+
+    $("reducedMotion").addEventListener("change", () => {
+        applyMotion();
+        notify("Motion preference updated.");
+    });
+
+    /* PLACEHOLDER ACTIONS */
+    document.querySelectorAll("[data-notice]").forEach(button => {
+        button.addEventListener("click", () => {
+            notify(button.dataset.notice);
+        });
+    });
+
+    /* RESET CONFIRMATION */
+    $("resetButton").addEventListener("click", () => {
+        $("confirmOverlay").classList.add("open");
+        $("cancelReset").focus();
+    });
+
+    function closeReset() {
+        $("confirmOverlay").classList.remove("open");
+        $("resetButton").focus();
+    }
+
+    $("cancelReset").addEventListener("click", closeReset);
+
+    $("confirmOverlay").addEventListener("click", event => {
+        if (event.target === $("confirmOverlay")) {
+            closeReset();
+        }
+    });
+
+    /* RESET PREFERENCES */
+    $("confirmReset").addEventListener("click", () => {
+        const defaults = {
+            privateProfile: false,
+            activityStatus: true,
+            recommendations: true,
+            pushNotifications: true,
+            socialNotifications: true,
+            friendNotifications: true,
+            messageNotifications: true,
+            dataSaver: false,
+            reducedMotion: false
+        };
+
+        Object.entries(defaults).forEach(([id, value]) => {
+            $(id).checked = value;
+            save(id, value);
+        });
+
+        $("autoplay").value = "never";
+        $("language").value = "en";
+        $("textSize").value = "medium";
+
+        save("autoplay", "never");
+        save("language", "en");
+        save("textSize", "medium");
+
+        applyTheme(false);
+        applyTextSize("medium");
+        applyMotion();
+
+        closeReset();
+        notify("Your preferences have been reset.");
+    });
+
+    /* LOGOUT CONFIRMATION */
+    $("logoutButton").addEventListener("click", () => {
+        $("logoutOverlay").classList.add("open");
+        $("cancelLogout").focus();
+    });
+
+    function closeLogout() {
+        $("logoutOverlay").classList.remove("open");
+        $("logoutButton").focus();
+    }
+
+    $("cancelLogout").addEventListener("click", closeLogout);
+
+    $("logoutOverlay").addEventListener("click", event => {
+        if (event.target === $("logoutOverlay")) {
+            closeLogout();
+        }
+    });
+
+    /* SIGN OUT */
+    $("confirmLogout").addEventListener("click", async () => {
+        const button = $("confirmLogout");
+
+        button.disabled = true;
+        button.textContent = "Logging out...";
+
+        try {
+            let auth = window.auth || null;
+
+            /* FIREBASE COMPAT AUTHENTICATION */
+            if (
+                !auth &&
+                window.firebase &&
+                typeof window.firebase.auth === "function"
+            ) {
+                auth = window.firebase.auth();
+            }
+
+            /* SIGN OUT WHEN FIREBASE IS AVAILABLE */
+            if (auth && typeof auth.signOut === "function") {
+                await auth.signOut();
+            }
+
+            /* RETURN TO WELCOME PAGE */
+            window.location.replace("index.html");
+
+        } catch (error) {
+            console.error("Logout error:", error);
+
+            notify("Unable to log out. Please try again.");
+
+            button.disabled = false;
+            button.textContent = "Yes, Log Out";
+        }
+    });
+
+    /* CLOSE DIALOGS WITH ESCAPE */
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            if ($("confirmOverlay").classList.contains("open")) {
+                closeReset();
+            }
+
+            if ($("logoutOverlay").classList.contains("open")) {
+                closeLogout();
+            }
+        }
+    });
+
+    /* RENDER ICONS */
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+
+})();
+</script>
+
+</body>
+</html>
