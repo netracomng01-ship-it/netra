@@ -1234,15 +1234,13 @@ body.light .stories-panel {
 
 <script type="module">
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+import { auth, db } from "./firebase.js";
 
 import {
-    getAuth,
     onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
 
 import {
-    getFirestore,
     collection,
     addDoc,
     doc,
@@ -1256,29 +1254,14 @@ import {
     arrayRemove
 } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
 
-import {
-    getStorage,
-    ref,
-    uploadBytes,
-    getDownloadURL
-} from "https://www.gstatic.com/firebasejs/12.7.0/firebase-storage.js";
+
+/* CLOUDINARY CONFIGURATION */
+
+const CLOUDINARY_CLOUD_NAME = "names3pxuxl0";
+const CLOUDINARY_UPLOAD_PRESET = "netra_uploads";
 
 
-/* FIREBASE CONFIGURATION */
-
-const firebaseConfig = {
-    apiKey: "AIzaSyDItW3LgHzZOpBAjdeNkUufSKJXzoGX2AE",
-    authDomain: "netra-7f36c.firebaseapp.com",
-    projectId: "netra-7f36c",
-    storageBucket: "netra-7f36c.firebasestorage.app",
-    messagingSenderId: "60996646629",
-    appId: "1:60996646629:web:9de16973fbad74dcf2c60c"
-};
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const storage = getStorage(app);
+/* APP VARIABLES */
 
 let currentUser = null;
 let selectedPostFile = null;
@@ -1313,9 +1296,7 @@ function goToPage(page) {
 window.goTo = goToPage;
 
 
-/* PROFILE CONNECTION
-   Reads profile information saved by Profile Page.html.
-*/
+/* PROFILE CONNECTION */
 
 function getSavedProfile() {
     try {
@@ -1367,6 +1348,8 @@ function updateProfileDisplay() {
 
     const top = document.getElementById("topProfile");
     const avatar = document.getElementById("composerAvatar");
+
+    if (!top || !avatar) return;
 
     if (profileImage) {
         top.innerHTML = `
@@ -1447,28 +1430,66 @@ onAuthStateChanged(auth, user => {
 });
 
 
-/* FILE UPLOAD */
+/* CLOUDINARY MEDIA UPLOAD */
 
 async function uploadMedia(file, folder) {
+
     if (!file) return null;
 
     if (!currentUser) {
         throw new Error("Please sign in before uploading.");
     }
 
-    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-    const filePath = `${folder}/${currentUser.uid}/${Date.now()}_${safeName}`;
-    const fileRef = ref(storage, filePath);
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+        "image/gif",
+        "video/mp4",
+        "video/webm",
+        "video/quicktime"
+    ];
 
-    await uploadBytes(fileRef, file);
+    if (!allowedTypes.includes(file.type)) {
+        throw new Error("Please select a supported image or video file.");
+    }
 
-    return await getDownloadURL(fileRef);
+    const formData = new FormData();
+
+    formData.append("file", file);
+    formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+    formData.append("folder", `netra/${folder}`);
+
+    const uploadUrl =
+        `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`;
+
+    const response = await fetch(uploadUrl, {
+        method: "POST",
+        body: formData
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        console.error("Cloudinary upload error:", result);
+
+        throw new Error(
+            result.error?.message || "Media upload failed. Check Cloudinary settings."
+        );
+    }
+
+    if (!result.secure_url) {
+        throw new Error("Cloudinary did not return a media URL.");
+    }
+
+    return result.secure_url;
 }
 
 
 /* POST FILE SELECTION */
 
 document.getElementById("photoInput").addEventListener("change", event => {
+
     const file = event.target.files[0];
 
     if (!file) return;
@@ -1482,7 +1503,9 @@ document.getElementById("photoInput").addEventListener("change", event => {
     document.getElementById("videoInput").value = "";
 });
 
+
 document.getElementById("videoInput").addEventListener("change", event => {
+
     const file = event.target.files[0];
 
     if (!file) return;
@@ -1514,10 +1537,12 @@ document.getElementById("publishPost").addEventListener("click", async () => {
     }
 
     const button = document.getElementById("publishPost");
+
     button.disabled = true;
     button.textContent = "Publishing...";
 
     try {
+
         let mediaUrl = null;
 
         if (selectedPostFile) {
@@ -1547,11 +1572,15 @@ document.getElementById("publishPost").addEventListener("click", async () => {
         showNotice("Your post has been published!");
 
     } catch (error) {
+
         console.error(error);
         showNotice(error.message || "Unable to publish your post.");
+
     } finally {
+
         button.disabled = false;
         button.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Post';
+
     }
 });
 
@@ -1559,6 +1588,7 @@ document.getElementById("publishPost").addEventListener("click", async () => {
 /* LISTEN FOR POSTS */
 
 function listenForPosts() {
+
     if (stopPostsListener) stopPostsListener();
 
     const postsQuery = query(
@@ -1576,6 +1606,7 @@ function listenForPosts() {
         renderPosts(postsData);
 
     }, error => {
+
         console.error("Posts error:", error);
 
         feed.innerHTML = `
@@ -1583,7 +1614,9 @@ function listenForPosts() {
                 <i class="fa-solid fa-circle-exclamation"></i>
                 <h3>Unable to load posts</h3>
                 <p>Check your Firestore database and security rules.</p>
-            </div>`;
+            </div>
+        `;
+
     });
 }
 
@@ -1593,15 +1626,19 @@ function listenForPosts() {
 function renderPosts(posts) {
 
     if (!posts.length) {
+
         feed.innerHTML = `
             <div class="feed-empty">
                 <i class="fa-regular fa-newspaper"></i>
                 <h3>Your feed is waiting</h3>
                 <p>Nothing to see here yet. Be the first to share something with the Netra community.</p>
+
                 <button onclick="document.getElementById('postText').focus()">
                     Create your first post
                 </button>
-            </div>`;
+            </div>
+        `;
+
         return;
     }
 
@@ -1620,17 +1657,24 @@ function renderPosts(posts) {
         let media = "";
 
         if (post.mediaUrl) {
+
             if (post.mediaType === "video") {
+
                 media = `
                     <video class="post-media" controls preload="metadata">
                         <source src="${escapeHTML(post.mediaUrl)}">
-                    </video>`;
+                    </video>
+                `;
+
             } else {
+
                 media = `
                     <img class="post-media"
                          src="${escapeHTML(post.mediaUrl)}"
                          alt="Post image"
-                         loading="lazy">`;
+                         loading="lazy">
+                `;
+
             }
         }
 
@@ -1660,7 +1704,8 @@ function renderPosts(posts) {
                             onclick="deletePost('${escapeHTML(post.id)}')"
                             title="Delete your post">
                             <i class="fa-solid fa-trash"></i>
-                        </button>` : ""}
+                        </button>
+                    ` : ""}
 
                 </div>
 
@@ -1677,6 +1722,7 @@ function renderPosts(posts) {
 
                         <i class="fa-${liked ? "solid" : "regular"} fa-heart"></i>
                         ${likes.length} Like
+
                     </button>
 
                     <button onclick="focusComment('${escapeHTML(post.id)}')">
@@ -1713,7 +1759,9 @@ function renderPosts(posts) {
 
                 </div>
 
-            </article>`;
+            </article>
+        `;
+
     }).join("");
 }
 
@@ -1728,12 +1776,14 @@ window.toggleLike = async function(postId) {
     }
 
     const post = postsData.find(item => item.id === postId);
+
     if (!post) return;
 
     const likes = Array.isArray(post.likes) ? post.likes : [];
     const alreadyLiked = likes.includes(currentUser.uid);
 
     try {
+
         await updateDoc(doc(db, "posts", postId), {
             likes: alreadyLiked
                 ? arrayRemove(currentUser.uid)
@@ -1741,8 +1791,10 @@ window.toggleLike = async function(postId) {
         });
 
     } catch (error) {
+
         console.error(error);
         showNotice("Unable to update like.");
+
     }
 };
 
@@ -1762,20 +1814,25 @@ window.addComment = async function(postId) {
     if (!text) return;
 
     try {
+
         await updateDoc(doc(db, "posts", postId), {
+
             comments: arrayUnion({
                 uid: currentUser.uid,
                 author: getUserName(),
                 text: text,
                 createdAt: new Date().toISOString()
             })
+
         });
 
         input.value = "";
 
     } catch (error) {
+
         console.error(error);
         showNotice("Unable to add comment.");
+
     }
 };
 
@@ -1801,12 +1858,15 @@ window.deletePost = async function(postId) {
     if (!confirm("Are you sure you want to delete this post?")) return;
 
     try {
+
         await deleteDoc(doc(db, "posts", postId));
         showNotice("Post deleted.");
 
     } catch (error) {
+
         console.error(error);
         showNotice("Unable to delete post.");
+
     }
 };
 
@@ -1819,21 +1879,28 @@ window.sharePost = async function(postId) {
         "?post=" + encodeURIComponent(postId);
 
     try {
+
         if (navigator.share) {
+
             await navigator.share({
                 title: "NETRA",
                 text: "Check out this post on Netra.",
                 url: link
             });
+
         } else {
+
             await navigator.clipboard.writeText(link);
             showNotice("Post link copied.");
+
         }
 
     } catch (error) {
+
         if (error.name !== "AbortError") {
             showNotice("Unable to share this post.");
         }
+
     }
 };
 
@@ -1867,40 +1934,53 @@ document.getElementById("publishStory").addEventListener("click", async () => {
     }
 
     const button = document.getElementById("publishStory");
+
     button.disabled = true;
     button.textContent = "Sharing...";
 
     try {
+
         let mediaUrl = null;
         let mediaType = "";
 
         if (file) {
+
             mediaUrl = await uploadMedia(file, "stories");
-            mediaType = file.type.startsWith("video/") ? "video" : "image";
+
+            mediaType = file.type.startsWith("video/")
+                ? "video"
+                : "image";
+
         }
 
         await addDoc(collection(db, "stories"), {
+
             uid: currentUser.uid,
             author: getUserName(),
             text: text,
             mediaUrl: mediaUrl,
             mediaType: mediaType,
             createdAt: serverTimestamp()
+
         });
 
         document.getElementById("storyText").value = "";
         document.getElementById("storyMedia").value = "";
 
         closeStoryModal();
+
         showNotice("Your story has been shared!");
 
     } catch (error) {
+
         console.error(error);
         showNotice(error.message || "Unable to share story.");
 
     } finally {
+
         button.disabled = false;
         button.textContent = "Share Story";
+
     }
 });
 
@@ -1926,8 +2006,10 @@ function listenForStories() {
         renderStories();
 
     }, error => {
+
         console.error("Stories error:", error);
         showNotice("Unable to load stories. Check Firestore settings.");
+
     });
 }
 
@@ -1940,8 +2022,10 @@ function renderStories() {
     const empty = document.getElementById("emptyStories");
 
     if (!storiesData.length) {
+
         list.classList.add("hidden");
         empty.classList.remove("hidden");
+
         return;
     }
 
@@ -2004,6 +2088,7 @@ function renderStories() {
 window.viewStory = function(storyId) {
 
     const story = storiesData.find(item => item.id === storyId);
+
     if (!story) return;
 
     const content = document.getElementById("storyViewerContent");
@@ -2011,9 +2096,11 @@ window.viewStory = function(storyId) {
     let media = "";
 
     if (story.mediaUrl) {
+
         media = story.mediaType === "video"
             ? `<video src="${escapeHTML(story.mediaUrl)}" controls autoplay></video>`
             : `<img src="${escapeHTML(story.mediaUrl)}" alt="Story">`;
+
     }
 
     content.innerHTML = `
@@ -2030,7 +2117,8 @@ window.viewStory = function(storyId) {
                     <i class="fa-solid fa-trash"></i>
                 </button>
             `
-            : ""}
+            : ""
+        }
     `;
 
     document.getElementById("storyViewerModal").classList.add("show");
@@ -2038,8 +2126,11 @@ window.viewStory = function(storyId) {
 
 
 window.closeStoryViewer = function() {
+
     document.getElementById("storyViewerModal").classList.remove("show");
+
     document.getElementById("storyViewerContent").innerHTML = "";
+
 };
 
 
@@ -2059,13 +2150,18 @@ window.deleteStory = async function(storyId) {
     if (!confirm("Delete this story?")) return;
 
     try {
+
         await deleteDoc(doc(db, "stories", storyId));
+
         closeStoryViewer();
+
         showNotice("Story deleted.");
 
     } catch (error) {
+
         console.error(error);
         showNotice("Unable to delete story.");
+
     }
 };
 
@@ -2087,6 +2183,7 @@ document.getElementById("searchInput").addEventListener("input", event => {
     );
 
     renderPosts(filtered);
+
 });
 
 
@@ -2100,17 +2197,1243 @@ document.getElementById("emptyStories").addEventListener("click", event => {
     ) {
         openStoryModal();
     }
+
 });
 
 
 /* REFRESH PROFILE WHEN PAGE BECOMES ACTIVE */
 
 window.addEventListener("focus", () => {
+
     updateProfileDisplay();
     applySavedTheme();
+
+
+import { auth, db } from "./firebase.js";
+
+import {
+    onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+
+import {
+    collection,
+    addDoc,
+    doc,
+    deleteDoc,
+    updateDoc,
+    onSnapshot,
+    query,
+    orderBy,
+    serverTimestamp,
+    arrayUnion,
+    arrayRemove
+} from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+
+
+/* =====================================
+   CLOUDINARY CONFIGURATION
+===================================== */
+
+const CLOUDINARY_CLOUD_NAME = "names3pxuxl0";
+const CLOUDINARY_UPLOAD_PRESET = "netra_uploads";
+
+
+/* =====================================
+   APP VARIABLES
+===================================== */
+
+let currentUser = null;
+let selectedPostFile = null;
+let selectedPostType = null;
+
+let storiesData = [];
+let postsData = [];
+
+let searchTerm = "";
+
+let stopPostsListener = null;
+let stopStoriesListener = null;
+
+const feed = document.getElementById("feed");
+const notice = document.getElementById("notice");
+
+
+/* =====================================
+   SAFE ELEMENT LISTENERS
+===================================== */
+
+function listen(id, event, callback) {
+    const element = document.getElementById(id);
+
+    if (element) {
+        element.addEventListener(event, callback);
+    }
+
+    return element;
+}
+
+
+/* =====================================
+   NOTIFICATION MESSAGE
+===================================== */
+
+function showNotice(message) {
+
+    if (!notice) return;
+
+    notice.textContent = message;
+    notice.style.display = "block";
+
+    clearTimeout(window.netraNoticeTimer);
+
+    window.netraNoticeTimer = setTimeout(() => {
+        notice.style.display = "none";
+    }, 3000);
+}
+
+
+/* =====================================
+   PAGE NAVIGATION
+===================================== */
+
+function goToPage(page) {
+    window.location.href = page;
+}
+
+window.goTo = goToPage;
+
+
+/* =====================================
+   PROFILE CONNECTION
+===================================== */
+
+function getSavedProfile() {
+
+    try {
+        return JSON.parse(localStorage.getItem("netraUser")) || {};
+    } catch (error) {
+        console.error("Unable to read Netra profile:", error);
+        return {};
+    }
+}
+
+
+function getUserName() {
+
+    const profile = getSavedProfile();
+
+    return profile.name ||
+        currentUser?.displayName ||
+        currentUser?.email?.split("@")[0] ||
+        "Netra Member";
+}
+
+
+function getUserInitial() {
+    return getUserName().charAt(0).toUpperCase();
+}
+
+
+function getProfileImage() {
+
+    const profile = getSavedProfile();
+
+    return profile.profileImage ||
+        localStorage.getItem("netra-profile-photo") ||
+        localStorage.getItem("profilePhoto") ||
+        "";
+}
+
+
+function escapeHTML(value = "") {
+
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+
+/* =====================================
+   UPDATE PROFILE DISPLAY
+===================================== */
+
+function updateProfileDisplay() {
+
+    const profileImage = getProfileImage();
+    const name = getUserInitial();
+
+    const top = document.getElementById("topProfile");
+    const avatar = document.getElementById("composerAvatar");
+
+    if (top) {
+
+        if (profileImage) {
+            top.innerHTML = `
+                <img src="${escapeHTML(profileImage)}" alt="Profile">
+            `;
+        } else {
+            top.textContent = name;
+        }
+
+        top.title = getUserName();
+    }
+
+    if (avatar) {
+
+        if (profileImage) {
+            avatar.innerHTML = `
+                <img src="${escapeHTML(profileImage)}" alt="Profile">
+            `;
+        } else {
+            avatar.textContent = name;
+        }
+
+        avatar.title = getUserName();
+    }
+}
+
+
+/* =====================================
+   THEME CONNECTION
+===================================== */
+
+function applySavedTheme() {
+
+    const theme = localStorage.getItem("netra-theme");
+
+    document.body.classList.toggle("light", theme === "light");
+}
+
+applySavedTheme();
+updateProfileDisplay();
+
+
+window.addEventListener("storage", event => {
+
+    if (
+        event.key === "netraUser" ||
+        event.key === "netra-profile-photo" ||
+        event.key === "profilePhoto"
+    ) {
+        updateProfileDisplay();
+    }
+
+    if (event.key === "netra-theme") {
+        applySavedTheme();
+    }
+
 });
 
-</script>
 
-</body>
+/* =====================================
+   AUTHENTICATION
+===================================== */
+
+onAuthStateChanged(auth, user => {
+
+    currentUser = user;
+
+    updateProfileDisplay();
+
+    renderPosts(postsData);
+    renderStories();
+
+    if (!user) {
+        showNotice("You are browsing Netra. Sign in to publish and interact.");
+    }
+
+});
+
+
+/* =====================================
+   CLOUDINARY MEDIA UPLOAD
+===================================== */
+
+async function uploadMedia(file, folder) {
+
+    if (!file) return null;
+
+    if (!currentUser) {
+        throw new Error("Please sign in before uploading.");
+    }
+
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+        "image/gif",
+        "video/mp4",
+        "video/webm",
+        "video/quicktime"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+        throw new Error("Please select a supported image or video file.");
+    }
+
+    const formData = new FormData();
+
+    formData.append("file", file);
+    formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+    formData.append("folder", `netra/${folder}`);
+
+    const uploadUrl =
+        `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`;
+
+    const response = await fetch(uploadUrl, {
+        method: "POST",
+        body: formData
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+
+        console.error("Cloudinary upload error:", result);
+
+        throw new Error(
+            result.error?.message ||
+            "Media upload failed. Check Cloudinary settings."
+        );
+    }
+
+    if (!result.secure_url) {
+        throw new Error("Cloudinary did not return a media URL.");
+    }
+
+    return result.secure_url;
+}
+
+
+/* =====================================
+   POST FILE SELECTION
+===================================== */
+
+listen("photoInput", "change", event => {
+
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    selectedPostFile = file;
+    selectedPostType = "image";
+
+    const selectedMedia = document.getElementById("selectedMedia");
+
+    if (selectedMedia) {
+        selectedMedia.textContent = "Selected photo: " + file.name;
+    }
+
+    const videoInput = document.getElementById("videoInput");
+
+    if (videoInput) {
+        videoInput.value = "";
+    }
+
+});
+
+
+listen("videoInput", "change", event => {
+
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    selectedPostFile = file;
+    selectedPostType = "video";
+
+    const selectedMedia = document.getElementById("selectedMedia");
+
+    if (selectedMedia) {
+        selectedMedia.textContent = "Selected video: " + file.name;
+    }
+
+    const photoInput = document.getElementById("photoInput");
+
+    if (photoInput) {
+        photoInput.value = "";
+    }
+
+});
+
+
+/* =====================================
+   CREATE POST
+===================================== */
+
+listen("publishPost", "click", async () => {
+
+    if (!currentUser) {
+        showNotice("Please sign in to publish a post.");
+        return;
+    }
+
+    const postText = document.getElementById("postText");
+    const button = document.getElementById("publishPost");
+
+    const text = postText?.value.trim() || "";
+
+    if (!text && !selectedPostFile) {
+        showNotice("Write something or select a photo/video first.");
+        return;
+    }
+
+    if (!button) return;
+
+    button.disabled = true;
+    button.textContent = "Publishing...";
+
+    try {
+
+        let mediaUrl = null;
+
+        if (selectedPostFile) {
+            mediaUrl = await uploadMedia(selectedPostFile, "posts");
+        }
+
+        await addDoc(collection(db, "posts"), {
+
+            uid: currentUser.uid,
+            author: getUserName(),
+            email: currentUser.email || "",
+
+            text,
+
+            mediaUrl,
+            mediaType: selectedPostType || "",
+
+            likes: [],
+            comments: [],
+
+            createdAt: serverTimestamp()
+
+        });
+
+        if (postText) postText.value = "";
+
+        const photoInput = document.getElementById("photoInput");
+        const videoInput = document.getElementById("videoInput");
+        const selectedMedia = document.getElementById("selectedMedia");
+
+        if (photoInput) photoInput.value = "";
+        if (videoInput) videoInput.value = "";
+        if (selectedMedia) selectedMedia.textContent = "";
+
+        selectedPostFile = null;
+        selectedPostType = null;
+
+        showNotice("Your post has been published!");
+
+    } catch (error) {
+
+        console.error("Post publishing error:", error);
+
+        showNotice(error.message || "Unable to publish your post.");
+
+    } finally {
+
+        button.disabled = false;
+        button.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Post';
+
+    }
+
+});
+
+
+/* =====================================
+   LISTEN FOR POSTS
+===================================== */
+
+function listenForPosts() {
+
+    if (stopPostsListener) {
+        stopPostsListener();
+        stopPostsListener = null;
+    }
+
+    const postsQuery = query(
+        collection(db, "posts"),
+        orderBy("createdAt", "desc")
+    );
+
+    stopPostsListener = onSnapshot(postsQuery, snapshot => {
+
+        postsData = snapshot.docs.map(item => ({
+            id: item.id,
+            ...item.data()
+        }));
+
+        renderPosts(postsData);
+
+    }, error => {
+
+        console.error("Posts error:", error);
+
+        if (feed) {
+            feed.innerHTML = `
+                <div class="feed-empty">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <h3>Unable to load posts</h3>
+                    <p>Check your Firestore database and security rules.</p>
+                </div>
+            `;
+        }
+
+    });
+
+}
+
+
+/* =====================================
+   DISPLAY POSTS
+===================================== */
+
+function renderPosts(posts) {
+
+    if (!feed) return;
+
+    const filteredPosts = searchTerm
+        ? posts.filter(post =>
+            (post.text || "").toLowerCase().includes(searchTerm) ||
+            (post.author || "").toLowerCase().includes(searchTerm)
+        )
+        : posts;
+
+    if (!filteredPosts.length) {
+
+        feed.innerHTML = `
+            <div class="feed-empty">
+                <i class="fa-regular fa-newspaper"></i>
+
+                <h3>${searchTerm ? "No matching posts" : "Your feed is waiting"}</h3>
+
+                <p>
+                    ${searchTerm
+                        ? "Try another search."
+                        : "Nothing to see here yet. Be the first to share something with the Netra community."
+                    }
+                </p>
+
+                ${!searchTerm ? `
+                    <button onclick="document.getElementById('postText')?.focus()">
+                        Create your first post
+                    </button>
+                ` : ""}
+            </div>
+        `;
+
+        return;
+    }
+
+    feed.innerHTML = filteredPosts.map(post => {
+
+        const likes = Array.isArray(post.likes) ? post.likes : [];
+        const comments = Array.isArray(post.comments) ? post.comments : [];
+
+        const liked = currentUser && likes.includes(currentUser.uid);
+
+        const isOwner = currentUser && post.uid === currentUser.uid;
+
+        const date = post.createdAt?.toDate
+            ? post.createdAt.toDate().toLocaleString()
+            : "Just now";
+
+        let media = "";
+
+        if (post.mediaUrl) {
+
+            if (post.mediaType === "video") {
+
+                media = `
+                    <video class="post-media" controls preload="metadata">
+                        <source src="${escapeHTML(post.mediaUrl)}">
+                    </video>
+                `;
+
+            } else {
+
+                media = `
+                    <img
+                        class="post-media"
+                        src="${escapeHTML(post.mediaUrl)}"
+                        alt="Post image"
+                        loading="lazy"
+                    >
+                `;
+            }
+        }
+
+        const myPhoto = isOwner ? getProfileImage() : "";
+
+        const postAvatar = myPhoto
+            ? `<img src="${escapeHTML(myPhoto)}" alt="Profile">`
+            : escapeHTML((post.author || "N").charAt(0).toUpperCase());
+
+        return `
+            <article class="post-card" data-post-id="${escapeHTML(post.id)}">
+
+                <div class="post-header">
+
+                    <div class="avatar">
+                        ${postAvatar}
+                    </div>
+
+                    <div class="post-user">
+
+                        <strong>
+                            ${escapeHTML(post.author || "Netra Member")}
+                        </strong>
+
+                        <small>${escapeHTML(date)}</small>
+
+                    </div>
+
+                    ${isOwner ? `
+                        <button
+                            class="post-menu"
+                            onclick="deletePost('${escapeHTML(post.id)}')"
+                            title="Delete your post"
+                        >
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    ` : ""}
+
+                </div>
+
+                ${post.text ? `
+                    <div class="post-text">
+                        ${escapeHTML(post.text)}
+                    </div>
+                ` : ""}
+
+                ${media}
+
+                <div class="post-actions">
+
+                    <button
+                        class="${liked ? "liked" : ""}"
+                        onclick="toggleLike('${escapeHTML(post.id)}')"
+                    >
+                        <i class="fa-${liked ? "solid" : "regular"} fa-heart"></i>
+                        ${likes.length} Like
+                    </button>
+
+                    <button onclick="focusComment('${escapeHTML(post.id)}')">
+                        <i class="fa-regular fa-comment"></i>
+                        ${comments.length} Comment
+                    </button>
+
+                    <button onclick="sharePost('${escapeHTML(post.id)}')">
+                        <i class="fa-solid fa-share"></i> Share
+                    </button>
+
+                </div>
+
+                <div class="comments-list">
+
+                    ${comments.map(comment => `
+                        <div class="comment">
+
+                            <strong>
+                                ${escapeHTML(comment.author || "Member")}:
+                            </strong>
+
+                            ${escapeHTML(comment.text || "")}
+
+                        </div>
+                    `).join("")}
+
+                </div>
+
+                <div class="comment-area">
+
+                    <input
+                        id="comment-${escapeHTML(post.id)}"
+                        type="text"
+                        placeholder="Write a comment..."
+                    >
+
+                    <button onclick="addComment('${escapeHTML(post.id)}')">
+                        Send
+                    </button>
+
+                </div>
+
+            </article>
+        `;
+
+    }).join("");
+
+}
+
+
+/* =====================================
+   LIKE POST
+===================================== */
+
+window.toggleLike = async function(postId) {
+
+    if (!currentUser) {
+        showNotice("Sign in to like posts.");
+        return;
+    }
+
+    const post = postsData.find(item => item.id === postId);
+
+    if (!post) return;
+
+    const likes = Array.isArray(post.likes) ? post.likes : [];
+
+    const alreadyLiked = likes.includes(currentUser.uid);
+
+    try {
+
+        await updateDoc(doc(db, "posts", postId), {
+
+            likes: alreadyLiked
+                ? arrayRemove(currentUser.uid)
+                : arrayUnion(currentUser.uid)
+
+        });
+
+    } catch (error) {
+
+        console.error("Like error:", error);
+        showNotice("Unable to update like.");
+
+    }
+
+};
+
+
+/* =====================================
+   COMMENT ON POST
+===================================== */
+
+window.addComment = async function(postId) {
+
+    if (!currentUser) {
+        showNotice("Sign in to comment.");
+        return;
+    }
+
+    const input = document.getElementById("comment-" + postId);
+
+    if (!input) return;
+
+    const text = input.value.trim();
+
+    if (!text) return;
+
+    try {
+
+        await updateDoc(doc(db, "posts", postId), {
+
+            comments: arrayUnion({
+
+                uid: currentUser.uid,
+                author: getUserName(),
+                text,
+                createdAt: new Date().toISOString()
+
+            })
+
+        });
+
+        input.value = "";
+
+    } catch (error) {
+
+        console.error("Comment error:", error);
+        showNotice("Unable to add comment.");
+
+    }
+
+};
+
+
+window.focusComment = function(postId) {
+
+    document.getElementById("comment-" + postId)?.focus();
+
+};
+
+
+/* =====================================
+   DELETE OWN POST
+===================================== */
+
+window.deletePost = async function(postId) {
+
+    if (!currentUser) return;
+
+    const post = postsData.find(item => item.id === postId);
+
+    if (!post || post.uid !== currentUser.uid) {
+
+        showNotice("You can only delete your own post.");
+        return;
+
+    }
+
+    if (!confirm("Are you sure you want to delete this post?")) return;
+
+    try {
+
+        await deleteDoc(doc(db, "posts", postId));
+
+        showNotice("Post deleted.");
+
+    } catch (error) {
+
+        console.error("Delete post error:", error);
+        showNotice("Unable to delete post.");
+
+    }
+
+};
+
+
+/* =====================================
+   SHARE POST
+===================================== */
+
+window.sharePost = async function(postId) {
+
+    const link = location.origin + location.pathname +
+        "?post=" + encodeURIComponent(postId);
+
+    try {
+
+        if (navigator.share) {
+
+            await navigator.share({
+                title: "NETRA",
+                text: "Check out this post on Netra.",
+                url: link
+            });
+
+        } else if (navigator.clipboard?.writeText) {
+
+            await navigator.clipboard.writeText(link);
+
+            showNotice("Post link copied.");
+
+        } else {
+
+            showNotice("Sharing is not supported by this browser.");
+
+        }
+
+    } catch (error) {
+
+        if (error.name !== "AbortError") {
+            console.error("Share error:", error);
+            showNotice("Unable to share this post.");
+        }
+
+    }
+
+};
+
+
+/* =====================================
+   STORY MODAL
+===================================== */
+
+window.openStoryModal = function() {
+
+    document.getElementById("storyModal")?.classList.add("show");
+
+};
+
+
+window.closeStoryModal = function() {
+
+    document.getElementById("storyModal")?.classList.remove("show");
+
+};
+
+
+/* =====================================
+   CREATE STORY
+===================================== */
+
+listen("publishStory", "click", async () => {
+
+    if (!currentUser) {
+        showNotice("Sign in to share a story.");
+        return;
+    }
+
+    const storyText = document.getElementById("storyText");
+    const storyMedia = document.getElementById("storyMedia");
+    const button = document.getElementById("publishStory");
+
+    const text = storyText?.value.trim() || "";
+    const file = storyMedia?.files?.[0] || null;
+
+    if (!text && !file) {
+        showNotice("Write a story or select a photo/video.");
+        return;
+    }
+
+    if (!button) return;
+
+    button.disabled = true;
+    button.textContent = "Sharing...";
+
+    try {
+
+        let mediaUrl = null;
+        let mediaType = "";
+
+        if (file) {
+
+            mediaUrl = await uploadMedia(file, "stories");
+
+            mediaType = file.type.startsWith("video/")
+                ? "video"
+                : "image";
+
+        }
+
+        await addDoc(collection(db, "stories"), {
+
+            uid: currentUser.uid,
+            author: getUserName(),
+
+            text,
+
+            mediaUrl,
+            mediaType,
+
+            createdAt: serverTimestamp()
+
+        });
+
+        if (storyText) storyText.value = "";
+        if (storyMedia) storyMedia.value = "";
+
+        closeStoryModal();
+
+        showNotice("Your story has been shared!");
+
+    } catch (error) {
+
+        console.error("Story publishing error:", error);
+
+        showNotice(error.message || "Unable to share story.");
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Share Story";
+
+    }
+
+});
+
+
+/* =====================================
+   LISTEN FOR STORIES
+===================================== */
+
+function listenForStories() {
+
+    if (stopStoriesListener) {
+        stopStoriesListener();
+        stopStoriesListener = null;
+    }
+
+    const storiesQuery = query(
+        collection(db, "stories"),
+        orderBy("createdAt", "desc")
+    );
+
+    stopStoriesListener = onSnapshot(storiesQuery, snapshot => {
+
+        storiesData = snapshot.docs.map(item => ({
+            id: item.id,
+            ...item.data()
+        }));
+
+        renderStories();
+
+    }, error => {
+
+        console.error("Stories error:", error);
+
+        showNotice("Unable to load stories. Check Firestore settings.");
+
+    });
+
+}
+
+
+/* =====================================
+   DISPLAY STORIES
+===================================== */
+
+function renderStories() {
+
+    const list = document.getElementById("storiesList");
+    const empty = document.getElementById("emptyStories");
+
+    if (!list || !empty) return;
+
+    if (!storiesData.length) {
+
+        list.classList.add("hidden");
+        empty.classList.remove("hidden");
+
+        return;
+    }
+
+    empty.classList.add("hidden");
+    list.classList.remove("hidden");
+
+    list.innerHTML = `
+
+        <div class="story-item" onclick="openStoryModal()">
+
+            <div
+                class="story-thumb"
+                style="display:grid;place-items:center;color:#38caff;font-size:24px;"
+            >
+                <i class="fa-solid fa-plus"></i>
+            </div>
+
+            <small>Your Moments</small>
+
+        </div>
+
+        ${storiesData.map(story => `
+
+            <div
+                class="story-item"
+                onclick="viewStory('${escapeHTML(story.id)}')"
+            >
+
+                <div class="story-thumb">
+
+                    ${story.mediaUrl
+
+                        ? story.mediaType === "video"
+
+                            ? `
+                                <video
+                                    src="${escapeHTML(story.mediaUrl)}"
+                                    muted
+                                ></video>
+                            `
+
+                            : `
+                                <img
+                                    src="${escapeHTML(story.mediaUrl)}"
+                                    alt=""
+                                >
+                            `
+
+                        : `
+                            <div style="
+                                height:100%;
+                                display:grid;
+                                place-items:center;
+                                color:#fff;
+                                background:linear-gradient(135deg,#1769ff,#765cff);
+                                font-size:22px;
+                                font-weight:800;
+                            ">
+                                ${escapeHTML(
+                                    (story.author || "N").charAt(0).toUpperCase()
+                                )}
+                            </div>
+                        `
+
+                    }
+
+                </div>
+
+                <small>${escapeHTML(story.author || "Member")}</small>
+
+            </div>
+
+        `).join("")}
+
+    `;
+
+}
+
+
+/* =====================================
+   VIEW STORY
+===================================== */
+
+window.viewStory = function(storyId) {
+
+    const story = storiesData.find(item => item.id === storyId);
+
+    if (!story) return;
+
+    const content = document.getElementById("storyViewerContent");
+    const modal = document.getElementById("storyViewerModal");
+
+    if (!content || !modal) return;
+
+    let media = "";
+
+    if (story.mediaUrl) {
+
+        media = story.mediaType === "video"
+
+            ? `
+                <video
+                    src="${escapeHTML(story.mediaUrl)}"
+                    controls
+                    autoplay
+                ></video>
+            `
+
+            : `
+                <img
+                    src="${escapeHTML(story.mediaUrl)}"
+                    alt="Story"
+                >
+            `;
+
+    }
+
+    content.innerHTML = `
+
+        ${media}
+
+        <div class="story-caption">
+            ${escapeHTML(story.text || "")}
+        </div>
+
+        ${currentUser && story.uid === currentUser.uid
+
+            ? `
+                <button
+                    style="top:60px;right:15px;"
+                    onclick="deleteStory('${escapeHTML(story.id)}')"
+                >
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+            `
+
+            : ""
+
+        }
+
+    `;
+
+    modal.classList.add("show");
+
+};
+
+
+window.closeStoryViewer = function() {
+
+    document.getElementById("storyViewerModal")?.classList.remove("show");
+
+    const content = document.getElementById("storyViewerContent");
+
+    if (content) {
+        content.innerHTML = "";
+    }
+
+};
+
+
+/* =====================================
+   DELETE OWN STORY
+===================================== */
+
+window.deleteStory = async function(storyId) {
+
+    if (!currentUser) return;
+
+    const story = storiesData.find(item => item.id === storyId);
+
+    if (!story || story.uid !== currentUser.uid) {
+
+        showNotice("You can only delete your own story.");
+        return;
+
+    }
+
+    if (!confirm("Delete this story?")) return;
+
+    try {
+
+        await deleteDoc(doc(db, "stories", storyId));
+
+        closeStoryViewer();
+
+        showNotice("Story deleted.");
+
+    } catch (error) {
+
+        console.error("Delete story error:", error);
+
+        showNotice("Unable to delete story.");
+
+    }
+
+};
+
+
+/* =====================================
+   SEARCH POSTS
+===================================== */
+
+listen("searchInput", "input", event => {
+
+    searchTerm = event.target.value.trim().toLowerCase();
+
+    renderPosts(postsData);
+
+});
+
+
+/* =====================================
+   STORY HINT CLICK
+===================================== */
+
+document.querySelector(".story-hint")?.addEventListener("click", event => {
+
+    event.stopPropagation();
+
+    openStoryModal();
+
+});
+
+
+/* =====================================
+   START PUBLIC FEED LISTENERS
+===================================== */
+
+listenForPosts();
+listenForStories();
+
+
+/* =====================================
+   REFRESH PROFILE WHEN PAGE IS ACTIVE
+===================================== */
+
+window.addEventListener("focus", () => {
+
+    updateProfileDisplay();
+    applySavedTheme();
+
+});
+
+});
+</Script>
 </html>
